@@ -7,6 +7,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Maxwell Hoca">
 <meta name="description" content="Hedefini yaz, Maxwell Hoca’yla sessizce çalış, süre dolunca ilerlemeni paylaş. Arkadaşlarınla ortak çalışma odası.">
 <meta name="theme-color" content="#14161b">
@@ -502,6 +503,7 @@ window.SITE_CONFIG={
     <img src="logo.svg" alt="" width="72" height="72" style="display:block;margin:0 auto 4px">
     <h2>Maxwell Hoca</h2>
     <p class="mut" id="gateMsg">Yükleniyor…</p>
+    <button type="button" id="appInstall" class="chip" hidden style="margin:2px auto 10px">⬇ Bilgisayara uygulama olarak yükle</button>
     <p id="gateIntro" hidden>Hedefini yaz, Maxwell Hoca’yla sessizce çalış, süre dolunca ilerlemeni paylaş.</p>
     <button type="button" class="primary" id="gateLogin" hidden>Google ile giriş yap</button>
     <button type="button" class="primary" id="gateReq" hidden>Erişim iste</button>
@@ -3130,6 +3132,30 @@ window.SITE_CONFIG={
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(document.getElementById('gate'),{attributes:true,attributeFilter:['hidden']});
   sync();
+})();
+</script>
+<div id="appUpdate" hidden role="status" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:10px;align-items:center;background:#16213A;color:#F6F3EC;border:1px solid #2c3a5c;border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:14px">
+  <span>Maxwell Hoca'nın yeni sürümü hazır.</span>
+  <button type="button" id="appUpdateBtn" style="border:0;border-radius:8px;padding:7px 12px;background:#F2C14E;color:#16213A;font-weight:600;cursor:pointer">Güncelle</button>
+  <button type="button" id="appUpdateLater" aria-label="Sonra" style="border:0;background:none;color:#9aa6c2;cursor:pointer;font-size:18px;line-height:1">×</button>
+</div>
+<script>
+// Masaüstü uygulaması (PWA): kurulum düğmesi + açıkken yeni sürüm kontrolü
+(function(){
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+  var deferred=null, ib=document.getElementById('appInstall');
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(ib&&!standalone)ib.hidden=false;});
+  window.addEventListener('appinstalled',function(){deferred=null;if(ib)ib.hidden=true;});
+  if(ib)ib.onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;ib.hidden=true;});};
+  // Yeni sürüm: sayfanın ETag'i değişince haber ver (oturumu bölmemek için kendiliğinden yenilemez)
+  var first=null, box=document.getElementById('appUpdate'), dismissed=null;
+  function tag(){return fetch('./?v='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')):null;}).catch(function(){return null;});}
+  function check(){tag().then(function(t){if(!t)return;if(first===null){first=t;return;}if(t!==first&&t!==dismissed)box.hidden=false;});}
+  document.getElementById('appUpdateBtn').onclick=function(){location.reload();};
+  document.getElementById('appUpdateLater').onclick=function(){box.hidden=true;tag().then(function(t){dismissed=t;});};
+  check(); setInterval(check,10*60*1000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
 })();
 </script>
 </body>
