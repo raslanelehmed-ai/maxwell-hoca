@@ -373,12 +373,29 @@
   #sideNav nav button[aria-current="page"]{background:var(--selected);font-weight:600}
   #sideNav svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   #sideNav .s{display:none}
+  #sideNavToggle{display:none}
   body{padding-inline-start:204px}
   main{padding-top:30px}
   #settingsDialog{inset:20px auto auto 216px}
   [dir=rtl] #settingsDialog{inset:20px 216px auto auto}
   [dir=rtl] #privateVoice{right:auto;left:12px}
   [dir=rtl] body.focus #chatFab{right:auto;left:16px}
+  @media(min-width:900px){
+    #sideNavToggle{position:fixed;display:grid;place-items:center;z-index:881;
+      inset-block-start:8px;inset-inline-start:166px;width:32px;height:32px;padding:0;
+      border-color:var(--side-line);border-radius:8px;background:var(--side);color:var(--text)}
+    #sideNavToggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;
+      stroke-linecap:round;stroke-linejoin:round}
+    #sideNavToggle:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+    :root[data-nav-collapsed] #sideNav{display:none}
+    :root[data-nav-collapsed] #sideNavToggle{inset-inline-start:8px}
+    :root[data-nav-collapsed] body{padding-inline-start:46px}
+    :root[data-nav-collapsed] #settingsDialog{inset-inline:58px auto}
+    body.focus main{max-width:none}
+  }
+  @media(min-width:1100px) and (min-aspect-ratio:5/4){
+    #focusWrap{grid-template-columns:minmax(0,1fr) clamp(244px,18vw,306px)}
+  }
   @media(max-width:899px){
     #sideNav{inset-block:auto 0;inset-inline:0;width:auto;flex-direction:row;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));
       border-inline-end:0;border-top:1px solid var(--side-line)}
@@ -458,6 +475,9 @@ window.SITE_CONFIG={
     <button type="button" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="l">Ayarlar</span><span class="s">Ayarlar</span></button>
   </nav>
 </aside>
+<button type="button" id="sideNavToggle" aria-controls="sideNav" aria-expanded="true" aria-label="Menüyü kapat" title="Menüyü kapat">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14"/></svg>
+</button>
 <div id="topbar">
   <button type="button" id="settingsOpen" aria-label="Ayarlar" aria-haspopup="dialog" aria-controls="settingsDialog" aria-expanded="false"><span aria-hidden="true"></span></button>
 </div>
@@ -3258,6 +3278,24 @@ window.__gateTitle=function(state){
 // Sol menü / alt sekme çubuğu: mevcut bölümleri açar
 (function(){
   var nav=document.getElementById('sideNav'); if(!nav)return;
+  var toggle=document.getElementById('sideNavToggle'), root=document.documentElement;
+  var navPreference='maxwell.sideNavCollapsed';
+  var toggleNames={tr:['Menüyü kapat','Menüyü aç'],en:['Hide menu','Show menu'],ar:['إخفاء القائمة','إظهار القائمة']};
+  var collapsed=false;
+  try{collapsed=localStorage.getItem(navPreference)==='1';}catch(e){}
+  function syncToggle(){
+    root.toggleAttribute('data-nav-collapsed',collapsed);
+    toggle.setAttribute('aria-expanded',String(!collapsed));
+    var names=toggleNames[(root.lang||'tr').slice(0,2)]||toggleNames.tr;
+    var label=names[collapsed?1:0];
+    toggle.setAttribute('aria-label',label);
+    toggle.title=label;
+  }
+  toggle.addEventListener('click',function(){
+    collapsed=!collapsed;
+    syncToggle();
+    try{localStorage.setItem(navPreference,collapsed?'1':'0');}catch(e){}
+  });
   var $=function(s){return document.querySelector(s);};
   var L={tr:['Ana ekran','Görevler','Odak oturumu','Çalışma odası','Sohbet','Ayarlar','Ana','Görevler','Odak','Oda','Sohbet','Ayarlar','Ana menü'],
     en:['Home','Tasks','Focus session','Study room','Chat','Settings','Home','Tasks','Focus','Room','Chat','Settings','Main menu'],
@@ -3267,6 +3305,7 @@ window.__gateTitle=function(state){
     var d=L[(document.documentElement.lang||'tr').slice(0,2)]||L.tr;
     keys.forEach(function(k,i){var b=nav.querySelector('[data-nav='+k+']');b.querySelector('.l').textContent=d[i];b.querySelector('.s').textContent=d[i+6];b.setAttribute('aria-label',d[i]);});
     nav.setAttribute('aria-label',d[12]);
+    syncToggle();
     var g=document.getElementById('gate'); if(g&&!g.hidden&&window.__gateTitle){var gt=document.getElementById('gateTitle');if(gt)gt.innerHTML=window.__gateTitle(g.dataset.state||'wait');}
   }
   function mark(k){last=k;nav.querySelectorAll('[data-nav]').forEach(function(b){if(b.dataset.nav===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
