@@ -2,19 +2,21 @@
 
 Body-doubling (birlikte sessizce çalışma) sitesi: hedefini yazarsın, Maxwell Hoca masasında yazar; süre dolunca dönüp ilerlemeni sorar. Arkadaşlarla ortak çalışma odası, kamera, özel sesli konuşma ve tahtada görev listesi var.
 
-Canlı site: https://maxwell-hoca.netlify.app
+Canlı site: https://maxwell-hoca.web.app (eski adres: https://maxwell-hoca.netlify.app)
 
 ## Dosyalar
 
 | Dosya | Ne işe yarar |
 |---|---|
-| `index.html` | Sitenin tamamı (HTML + CSS + JS tek dosyada). Poster resmi içine gömülü. |
-| `maxwell-seedance-loop.mp4` | Tahtadaki çalışma odası videosu (döngü). |
+| `public/index.html` | Sitenin tamamı (HTML + CSS + JS tek dosyada). Poster resmi içine gömülü. |
+| `public/maxwell-seedance-loop.mp4` | Tahtadaki çalışma odası videosu (döngü). |
 | `firestore.rules` | Firebase Firestore güvenlik kuralları (oda, istekler, durum, özel ses). |
 
-## Yayınlama
+## Yayınlama (Firebase Hosting)
 
-Netlify'da `maxwell-hoca` projesine `index.html` ve `maxwell-seedance-loop.mp4` dosyalarını içeren klasörü/zip'i sürükleyip bırak.
+`main` dalına her gönderimde GitHub Actions siteyi otomatik olarak **https://maxwell-hoca.web.app** adresine yayınlar (`.github/workflows/firebase-hosting.yml`).
+Bunun için depo ayarlarında `FIREBASE_SERVICE_ACCOUNT_MAXWELL_HOCA` adlı bir gizli anahtar (Firebase servis hesabı JSON'u) olmalı.
+Elle yayın: `firebase deploy --only hosting`.
 Firestore kuralları değişirse `firestore.rules` içeriğini Firebase Console → Firestore → Rules sekmesine yapıştırıp **Publish**'e bas.
 
 ## Ayarlar (`index.html` içindeki `window.SITE_CONFIG`)
