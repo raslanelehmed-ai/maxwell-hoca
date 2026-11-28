@@ -668,6 +668,15 @@ window.__gateTitle=function(state){
 <main>
   <h1>Çalışma Arkadaşı</h1>
   <p class="sub"></p>
+  <section id="whatsappInvite" class="card" aria-labelledby="whatsappInviteTitle" hidden>
+    <h2 id="whatsappInviteTitle" data-setting-text="wa_invite_title">WhatsApp çalışma topluluğu</h2>
+    <p class="mut small" data-setting-text="wa_invite_help">Topluluğa katıldıktan sonra “Katıldım”a bas.</p>
+    <div class="row">
+      <a id="whatsappJoin" class="chip" target="_blank" rel="noopener noreferrer" data-setting-text="wa_join">WhatsApp topluluğuna katıl</a>
+      <button type="button" id="whatsappConfirm" class="chip" data-setting-text="wa_confirm">Katıldım</button>
+    </div>
+    <p id="whatsappInviteStatus" class="mut small" role="status"></p>
+  </section>
   <div id="focusWrap" hidden>
     <div id="fScene"></div>
     <div id="fClock"></div>
@@ -1033,6 +1042,15 @@ window.__gateTitle=function(state){
           <div id="ownerBox" hidden style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
             <b>Bekleyen istekler <span id="reqCount" class="mut small"></span></b>
             <div id="reqList" style="margin:6px 0 14px"></div>
+            <form id="whatsappSettings" style="margin-bottom:14px">
+              <label for="whatsappLink"><b>WhatsApp topluluk davet bağlantısı</b></label>
+              <p class="mut small" style="margin:4px 0 8px">Bağlantıyı yalnızca onaylı üyeler görür. Daveti kapatmak için alanı boş bırakıp kaydet.</p>
+              <div class="row" style="margin-bottom:6px">
+                <input type="url" id="whatsappLink" placeholder="https://chat.whatsapp.com/…" autocomplete="off" style="flex:1">
+                <button type="submit" class="chip">Kaydet</button>
+              </div>
+              <p id="whatsappSettingsStatus" class="mut small" role="status"></p>
+            </form>
             <b>E-postayla ekle</b>
             <p class="mut small" style="margin:4px 0 8px">Eklediğin kişi siteye ilk girişinde onay beklemeden içeri alınır.</p>
             <div class="row" style="flex-wrap:nowrap;margin-bottom:6px">
@@ -2117,6 +2135,72 @@ window.__gateTitle=function(state){
     $('#gateReq').hidden=state!=='request';
     $('#gateOut').hidden=!(state==='request'||state==='pending');
   }
+  function whatsappInviteUrl(value){
+    var match=typeof value==='string' && value.match(/^(https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,64})(?:[?#][^\s]*)?$/);
+    return match ? match[1] : '';
+  }
+  function watchWhatsappInvite(fs,uid,owner){
+    var config=fs.doc('groupInvites/whatsapp');
+    var confirmation=fs.doc('whatsappConfirmations/'+uid);
+    var card=$('#whatsappInvite'), link=$('#whatsappJoin'), button=$('#whatsappConfirm');
+    var status=$('#whatsappInviteStatus'), form=$('#whatsappSettings'), input=$('#whatsappLink');
+    var url='', confirmed=null, active=true, saving=false;
+    function render(){
+      if(!active) return;
+      card.hidden=owner||!url||confirmed!==false;
+      if(card.hidden) link.removeAttribute('href');
+      else link.href=url;
+    }
+    var stopConfig=config.onSnapshot(function(doc){
+      if(!active) return;
+      url=whatsappInviteUrl((doc.data()||{}).url);
+      if(owner && document.activeElement!==input) input.value=url;
+      render();
+    },function(){url='';render();});
+    var stopConfirmation=owner?null:confirmation.onSnapshot(function(doc){
+      if(!active || doc.metadata.hasPendingWrites) return;
+      confirmed=doc.exists;
+      render();
+    },function(){confirmed=null;render();});
+    if(owner){
+      form.onsubmit=async function(event){
+        event.preventDefault();
+        if(saving) return;
+        var result=$('#whatsappSettingsStatus');
+        var raw=input.value.trim(), value=whatsappInviteUrl(raw);
+        if(raw && !value){result.textContent='Geçerli bir chat.whatsapp.com topluluk davet bağlantısı gir.';return;}
+        saving=true;
+        try{
+          await config.set({url:value});
+          if(active){input.value=value;result.textContent='Kaydedildi.';}
+        }catch(e){if(active) result.textContent='Kaydedilemedi. Tekrar dene.';}
+        finally{saving=false;}
+      };
+    }else{
+      status.textContent='';
+      button.disabled=false;
+      button.onclick=async function(){
+        if(saving||card.hidden) return;
+        saving=true;
+        button.disabled=true;
+        status.textContent='';
+        try{
+          await confirmation.set({joined:true});
+          if(active){confirmed=true;render();}
+        }catch(e){if(active)status.textContent=T('wa_error');}
+        finally{saving=false;if(active)button.disabled=false;}
+      };
+    }
+    return function(){
+      active=false;
+      stopConfig();
+      if(stopConfirmation) stopConfirmation();
+      if(owner){form.onsubmit=null;input.value='';}
+      else button.onclick=null;
+      card.hidden=true;
+      link.removeAttribute('href');
+    };
+  }
   function firebaseBackend(){
     return new Promise(function(resolve){
       var C=window.SITE_CONFIG||{}, cfg=C.firebase||{};
@@ -2125,7 +2209,7 @@ window.__gateTitle=function(state){
         R.failed=true; renderRoom(); resolve(null); return;
       }
       if(!fbStarted){firebase.initializeApp(cfg); fbStarted=true;}
-      var auth=firebase.auth(), fs=firebase.firestore(), done=false, unsubM=null, unsubR=null;
+      var auth=firebase.auth(), fs=firebase.firestore(), done=false, unsubM=null, unsubR=null, unsubWhatsapp=null;
       var provider=new firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({prompt:'select_account'});
       function login(){
@@ -2144,6 +2228,7 @@ window.__gateTitle=function(state){
         if(u&&KEY!==BASE_KEY&&KEY!==BASE_KEY+':'+u.uid){location.reload();return;}
         $('#authBox').hidden=true; $('#whoBox').hidden=!u;
         if(unsubM){unsubM();unsubM=null;} if(unsubR){unsubR();unsubR=null;}
+        if(unsubWhatsapp){unsubWhatsapp();unsubWhatsapp=null;}
         if(!u){closeMemory();gate('login',T('g_login')); return;}
         $('#whoTxt').textContent=(u.displayName||'')+' · '+(u.email||'');
         var email=(u.email||'').toLowerCase();
@@ -2152,7 +2237,12 @@ window.__gateTitle=function(state){
         gate('wait',T('g_wait'));
         var reqExists=false, approved=false;
         function decide(){
-          if(approved){start(); gate('open'); return;}
+          if(approved){
+            start(); gate('open');
+            if(!unsubWhatsapp) unsubWhatsapp=watchWhatsappInvite(fs,u.uid,owner);
+            return;
+          }
+          if(unsubWhatsapp){unsubWhatsapp();unsubWhatsapp=null;}
           closeMemory();
           if(reqExists) gate('pending',T('g_pending',{email:email}));
           else gate('request',T('g_request',{name:(u.displayName||'')}));
@@ -2173,6 +2263,7 @@ window.__gateTitle=function(state){
           },function(e){
             if(owner){approved=true;decide();return;}
             if(e&&e.code==='permission-denied'){approved=false;decide();if(!done)setTimeout(function(){if(!done&&firebase.auth().currentUser&&firebase.auth().currentUser.uid===u.uid)watchMembers();},15000);return;}
+            if(unsubWhatsapp){unsubWhatsapp();unsubWhatsapp=null;}
             gate('error','Bağlantı hatası: '+(e&&e.message||e));
           });
         }
@@ -2268,7 +2359,7 @@ window.__gateTitle=function(state){
   /* ==== DİL ==== */
   var LANG=(function(){try{return localStorage.getItem('mh-lang')||'tr';}catch(e){return 'tr';}})();
   var L={
-   tr:{g_intro:'Hedefini yaz, Maxwell Hoca’yla sessizce çalış, süre dolunca ilerlemeni paylaş.',plan_h:'Çalışma planı',snd_h:'Ses ve uyarı testi',
+   tr:{wa_invite_title:"WhatsApp çalışma topluluğu",wa_invite_help:"Topluluğa katıldıktan sonra “Katıldım”a bas.",wa_join:"WhatsApp topluluğuna katıl",wa_confirm:"Katıldım",wa_error:"Kaydedilemedi. Tekrar dene.",g_intro:'Hedefini yaz, Maxwell Hoca’yla sessizce çalış, süre dolunca ilerlemeni paylaş.',plan_h:'Çalışma planı',snd_h:'Ses ve uyarı testi',
     snd_hint:'Süre dolunca ses çalar; ekranda ve sekme başlığında uyarı görünür. Ses kapalıyken de görsel uyarı çalışır. Sayfa arka sekmede açık kalabilir.',
     snd_on:'🔊 Ses açık',snd_off:'🔇 Ses kapalı',btn_test_run:'30 saniyelik test oturumu',test_intent:'Ses ve uyarı testi',
     ci_goal:'{goal} için çalışıyordun. Ne kadar ilerledin?',ci_goal_h:'Somut yaz.',ntf_goal:'{goal}: ne kadar ilerledin?',
@@ -2376,7 +2467,7 @@ window.__gateTitle=function(state){
     onb_getkey:'Google AI Studio\'da anahtar oluştur',onb_save:'Kaydet ve başla',onb_skip:'Anahtarsız devam et (hazır cevaplar)',onb_needname:'Karakterine bir isim ver.',char_btn:'🎓 Hocam',
     f_task:'Şimdi yapılan görev',f_next:'Sıradaki görevlerin',f_people:'Kişiler',f_chat:'💬 Sohbet',me:'Ben',mic_on:'🎙 Mikrofonu aç',mic_off:'🔇 Mikrofonu kapat',mic_no:'🔇 Konuşma izni yok',mic_none:'🔇 Mikrofon yok',mic_err:'Mikrofona erişilemedi, kamera sessiz açıldı. Tarayıcıda bu siteye mikrofon izni ver, Windows Ayarlar > Gizlilik > Mikrofon\'u kontrol et ve kamerayı kapatıp tekrar aç.',tap_sound:'🔊 Sesi aç',mic_btn_on:'🎙 Mikrofon',mic_btn_off:'🔇 Mikrofonu kapat',
     mic_allow:'🎙 Konuşma izni ver',mic_revoke:'🔇 Sustur',mute_all:'Herkesi sustur',cam_hint:'Kameranı açınca odadakiler seni görür.',cam_solo:'Yalnız moddasın: kameranı sadece sen görürsün.',vid_fail:'bağlantı kurulamadı',vid_wait:'bağlanıyor…',lang_name:'Türkçe',close:'Kapat'},
-   en:{g_intro:'Write your goal, study quietly with Maxwell Hoca, and share your progress when time is up.',plan_h:'Study plan',snd_h:'Sound and alert test',
+   en:{wa_invite_title:"WhatsApp study community",wa_invite_help:"Select “I joined” after joining the community.",wa_join:"Join the WhatsApp community",wa_confirm:"I joined",wa_error:"Could not save. Try again.",g_intro:'Write your goal, study quietly with Maxwell Hoca, and share your progress when time is up.',plan_h:'Study plan',snd_h:'Sound and alert test',
     snd_hint:'When time is up a sound plays and an alert appears on screen and in the tab title. The visual alert works with sound off too. The page can stay in a background tab.',
     snd_on:'🔊 Sound on',snd_off:'🔇 Sound off',btn_test_run:'30-second test session',test_intent:'Sound and alert test',
     ci_goal:'You were working on {goal}. How far did you get?',ci_goal_h:'Be specific.',ntf_goal:'{goal}: how far did you get?',
@@ -2484,7 +2575,7 @@ window.__gateTitle=function(state){
     onb_getkey:'Create a key in Google AI Studio',onb_save:'Save and start',onb_skip:'Continue without a key (canned replies)',onb_needname:'Give your character a name.',char_btn:'🎓 My teacher',
     f_task:'Current task',f_next:'Your next tasks',f_people:'People',f_chat:'💬 Chat',me:'Me',mic_on:'🎙 Unmute',mic_off:'🔇 Mute',mic_no:'🔇 No permission to speak',mic_none:'🔇 No microphone',mic_err:'Could not access the microphone, so the camera started muted. Allow microphone access for this site in the browser and in Windows Settings > Privacy > Microphone, then turn the camera off and on again.',tap_sound:'🔊 Turn on sound',mic_btn_on:'🎙 Microphone',mic_btn_off:'🔇 Mute',
     mic_allow:'🎙 Allow to speak',mic_revoke:'🔇 Mute them',mute_all:'Mute everyone',cam_hint:'Turn on your camera so the room can see you.',cam_solo:'Solo mode: only you see your camera.',vid_fail:'could not connect',vid_wait:'connecting…',lang_name:'English',close:'Close'},
-   ar:{g_intro:'اكتب هدفك، وادرس بهدوء مع Maxwell Hoca، وشارك تقدّمك عندما ينتهي الوقت.',plan_h:'خطة الدراسة',snd_h:'اختبار الصوت والتنبيه',
+   ar:{wa_invite_title:"مجتمع الدراسة على واتساب",wa_invite_help:"اضغط على «انضممت» بعد الانضمام إلى المجتمع.",wa_join:"انضم إلى مجتمع واتساب",wa_confirm:"انضممت",wa_error:"تعذّر الحفظ. حاول مرة أخرى.",g_intro:'اكتب هدفك، وادرس بهدوء مع Maxwell Hoca، وشارك تقدّمك عندما ينتهي الوقت.',plan_h:'خطة الدراسة',snd_h:'اختبار الصوت والتنبيه',
     snd_hint:'عند انتهاء الوقت يُصدر صوت ويظهر تنبيه على الشاشة وفي عنوان التبويب. التنبيه المرئي يعمل والصوت مغلق أيضاً. يمكن أن تبقى الصفحة في تبويب خلفي.',
     snd_on:'🔊 الصوت مفعّل',snd_off:'🔇 الصوت مغلق',btn_test_run:'جلسة اختبار 30 ثانية',test_intent:'اختبار الصوت والتنبيه',
     ci_goal:'كنت تعمل على {goal}. إلى أين وصلت؟',ci_goal_h:'كن محدداً.',ntf_goal:'{goal}: إلى أين وصلت؟',
