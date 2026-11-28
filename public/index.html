@@ -438,8 +438,19 @@
   #alertBanner button{background:#f4cba3;color:#232333}
 
   /* kalabalık oda: 5+ kişide 3, 10+ kişide 4 sütun */
-  .studyRoomFilm > #vids:has(> .vt:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
-  .studyRoomFilm > #vids:has(> .vt:nth-child(10)){grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* kamera kutuları: sayıya göre JS boyutlandırır (fitVids), isim/mikrofon görüntünün üstünde */
+  .studyRoomFilm > #vids{gap:6px;justify-content:center;align-content:center;overflow:hidden}
+  #vids .vt{position:relative;border-radius:10px}
+  #vids .vt video{aspect-ratio:4/3}
+  #vids .vt .vbar{position:absolute;inset:auto 0 0 0;padding:16px 6px 4px;gap:4px;flex-wrap:nowrap;
+    background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:12px;line-height:1.2}
+  #vids .vt .vbar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  #vids .vt .vbar .chip{padding:2px 7px;font-size:12px;background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.35);color:#fff}
+  #vids .vt .vbar .mic-state{margin-inline-start:auto;font-size:13px}
+  #vids .vt .vbar .mut{color:#dfe6ef}
+  #vids .vt .tap-sound{position:absolute;inset:auto auto 50% 50%;transform:translate(-50%,50%);z-index:3;background:#f4cba3;color:#232333;border:0;font-weight:600}
+  @container (max-width:560px){ .studyRoomFilm > #vids{overflow:visible} }
+  #micBtn[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
   .voice-left{margin-inline-start:6px;color:var(--mut);font-variant-numeric:tabular-nums}
 </style>
 <script>
@@ -958,6 +969,7 @@ window.__gateTitle=function(state){
             <button id="pauseBtn">Duraklat</button>
             <button id="pipBtn">Küçük pencere</button>
             <button id="camBtn">Kamerayı aç</button>
+            <button id="micBtn" type="button" aria-pressed="false" hidden>🎙 Mikrofon</button>
             <button id="endBtn">Bitir</button>
           </div>
           <details id="runMemoryNote">
@@ -2362,7 +2374,7 @@ window.__gateTitle=function(state){
     onb_title:'Hocanı seç',onb_sub:'Çalışırken seninle masada oturacak karakteri seç ve ona bir isim ver.',lk_prof:'Profesör',lk_lady:'Bilim kadını',lk_young:'Genç mühendis',lk_robot:'Robot',
     onb_cname:'Karakterin adı',onb_myname:'Sana nasıl hitap etsin?',onb_key:'Gemini API anahtarın',onb_keyhelp:'Hocanın yapay zekâsı senin anahtarınla çalışır. Anahtar sadece bu tarayıcıda kalır, kimseyle paylaşılmaz. Ücretsiz anahtar almak için:',
     onb_getkey:'Google AI Studio\'da anahtar oluştur',onb_save:'Kaydet ve başla',onb_skip:'Anahtarsız devam et (hazır cevaplar)',onb_needname:'Karakterine bir isim ver.',char_btn:'🎓 Hocam',
-    f_task:'Şimdi yapılan görev',f_next:'Sıradaki görevlerin',f_people:'Kişiler',f_chat:'💬 Sohbet',me:'Ben',mic_on:'🎙 Mikrofonu aç',mic_off:'🔇 Mikrofonu kapat',mic_no:'🔇 Konuşma izni yok',
+    f_task:'Şimdi yapılan görev',f_next:'Sıradaki görevlerin',f_people:'Kişiler',f_chat:'💬 Sohbet',me:'Ben',mic_on:'🎙 Mikrofonu aç',mic_off:'🔇 Mikrofonu kapat',mic_no:'🔇 Konuşma izni yok',mic_none:'🔇 Mikrofon yok',mic_err:'Mikrofona erişilemedi, kamera sessiz açıldı. Tarayıcıda bu siteye mikrofon izni ver, Windows Ayarlar > Gizlilik > Mikrofon\'u kontrol et ve kamerayı kapatıp tekrar aç.',tap_sound:'🔊 Sesi aç',mic_btn_on:'🎙 Mikrofon',mic_btn_off:'🔇 Mikrofonu kapat',
     mic_allow:'🎙 Konuşma izni ver',mic_revoke:'🔇 Sustur',mute_all:'Herkesi sustur',cam_hint:'Kameranı açınca odadakiler seni görür.',cam_solo:'Yalnız moddasın: kameranı sadece sen görürsün.',vid_fail:'bağlantı kurulamadı',vid_wait:'bağlanıyor…',lang_name:'Türkçe',close:'Kapat'},
    en:{g_intro:'Write your goal, study quietly with Maxwell Hoca, and share your progress when time is up.',plan_h:'Study plan',snd_h:'Sound and alert test',
     snd_hint:'When time is up a sound plays and an alert appears on screen and in the tab title. The visual alert works with sound off too. The page can stay in a background tab.',
@@ -2470,7 +2482,7 @@ window.__gateTitle=function(state){
     onb_title:'Choose your teacher',onb_sub:'Pick the character who will sit at the desk with you while you study, and give them a name.',lk_prof:'Professor',lk_lady:'Scientist',lk_young:'Young engineer',lk_robot:'Robot',
     onb_cname:'Character name',onb_myname:'What should they call you?',onb_key:'Your Gemini API key',onb_keyhelp:'Your teacher\'s AI runs on your own key. It stays only in this browser and is never shared. Get a free key:',
     onb_getkey:'Create a key in Google AI Studio',onb_save:'Save and start',onb_skip:'Continue without a key (canned replies)',onb_needname:'Give your character a name.',char_btn:'🎓 My teacher',
-    f_task:'Current task',f_next:'Your next tasks',f_people:'People',f_chat:'💬 Chat',me:'Me',mic_on:'🎙 Unmute',mic_off:'🔇 Mute',mic_no:'🔇 No permission to speak',
+    f_task:'Current task',f_next:'Your next tasks',f_people:'People',f_chat:'💬 Chat',me:'Me',mic_on:'🎙 Unmute',mic_off:'🔇 Mute',mic_no:'🔇 No permission to speak',mic_none:'🔇 No microphone',mic_err:'Could not access the microphone, so the camera started muted. Allow microphone access for this site in the browser and in Windows Settings > Privacy > Microphone, then turn the camera off and on again.',tap_sound:'🔊 Turn on sound',mic_btn_on:'🎙 Microphone',mic_btn_off:'🔇 Mute',
     mic_allow:'🎙 Allow to speak',mic_revoke:'🔇 Mute them',mute_all:'Mute everyone',cam_hint:'Turn on your camera so the room can see you.',cam_solo:'Solo mode: only you see your camera.',vid_fail:'could not connect',vid_wait:'connecting…',lang_name:'English',close:'Close'},
    ar:{g_intro:'اكتب هدفك، وادرس بهدوء مع Maxwell Hoca، وشارك تقدّمك عندما ينتهي الوقت.',plan_h:'خطة الدراسة',snd_h:'اختبار الصوت والتنبيه',
     snd_hint:'عند انتهاء الوقت يُصدر صوت ويظهر تنبيه على الشاشة وفي عنوان التبويب. التنبيه المرئي يعمل والصوت مغلق أيضاً. يمكن أن تبقى الصفحة في تبويب خلفي.',
@@ -2578,7 +2590,7 @@ window.__gateTitle=function(state){
     onb_title:'اختر أستاذك',onb_sub:'اختر الشخصية التي ستجلس معك على المكتب أثناء الدراسة وأعطها اسماً.',lk_prof:'البروفيسور',lk_lady:'العالِمة',lk_young:'المهندس الشاب',lk_robot:'روبوت',
     onb_cname:'اسم الشخصية',onb_myname:'بماذا يناديك؟',onb_key:'مفتاح Gemini API الخاص بك',onb_keyhelp:'يعمل ذكاء أستاذك بمفتاحك الخاص. يبقى في هذا المتصفح فقط ولا يُشارك مع أحد. احصل على مفتاح مجاني:',
     onb_getkey:'أنشئ مفتاحاً في Google AI Studio',onb_save:'احفظ وابدأ',onb_skip:'تابع بدون مفتاح (ردود جاهزة)',onb_needname:'أعطِ شخصيتك اسماً.',char_btn:'🎓 أستاذي',
-    f_task:'المهمة الحالية',f_next:'مهامك التالية',f_people:'الأشخاص',f_chat:'💬 المحادثة',me:'أنا',mic_on:'🎙 تشغيل الميكروفون',mic_off:'🔇 كتم الميكروفون',mic_no:'🔇 لا إذن بالتحدث',
+    f_task:'المهمة الحالية',f_next:'مهامك التالية',f_people:'الأشخاص',f_chat:'💬 المحادثة',me:'أنا',mic_on:'🎙 تشغيل الميكروفون',mic_off:'🔇 كتم الميكروفون',mic_no:'🔇 لا إذن بالتحدث',mic_none:'🔇 لا يوجد ميكروفون',mic_err:'تعذّر الوصول إلى الميكروفون فبدأت الكاميرا بدون صوت. اسمح للموقع باستخدام الميكروفون في المتصفح وفي إعدادات ويندوز > الخصوصية > الميكروفون، ثم أطفئ الكاميرا وشغّلها مجدداً.',tap_sound:'🔊 تشغيل الصوت',mic_btn_on:'🎙 الميكروفون',mic_btn_off:'🔇 كتم',
     mic_allow:'🎙 اسمح بالتحدث',mic_revoke:'🔇 كتم',mute_all:'كتم الجميع',cam_hint:'شغّل الكاميرا ليراك من في الغرفة.',cam_solo:'وضع منفرد: أنت فقط ترى الكاميرا.',vid_fail:'تعذّر الاتصال',vid_wait:'جارٍ الاتصال…',lang_name:'العربية',close:'إغلاق'}
   };
   function T(k,v){var s=(L[LANG]&&L[LANG][k]!==undefined)?L[LANG][k]:L.tr[k]; if(s===undefined)return k; if(typeof s!=='string')return s; v=v||{}; if(s.indexOf('{cn}')>=0&&v.cn===undefined)v.cn=CN(); return s.replace(/\{(\w+)\}/g,function(m,n){return v[n]!==undefined?v[n]:m;});}
@@ -2881,16 +2893,24 @@ window.__gateTitle=function(state){
     }
     window.__ice=ICE;
   })();
-  var V={on:false,stream:null,sid:Math.random().toString(36).slice(2,10),peers:{},pres:{},micOn:false,hb:null,listening:false};
+  var V={asked:{},noMic:false,on:false,stream:null,sid:Math.random().toString(36).slice(2,10),peers:{},pres:{},micOn:false,hb:null,listening:false};
   function inCall(){return V.on&&!!store.active&&mode()==='oda'&&!!R.db&&!!R.me;}
-  function canSpeak(){return mode()==='oda'&&!!R.me&&(R.owner||R.members.indexOf(R.me)>=0);}
-  function applyMic(){ if(!canSpeak()||P.group)V.micOn=false; if(V.stream)V.stream.getAudioTracks().forEach(function(t){t.enabled=V.micOn&&canSpeak();}); V.render(); }
+  function myMail(){try{var u=window.firebase&&firebase.auth().currentUser;return ((u&&u.email)||'').toLowerCase();}catch(e){return '';}}
+  function emailMember(mail){return !!mail&&typeof G!=='undefined'&&(G.emails||[]).indexOf(mail)>=0;}
+  function isRoomMember(uid){
+    if(R.members.indexOf(uid)>=0)return true;
+    if(uid===R.me)return R.owner||emailMember(myMail());
+    return emailMember(((pCache[uid]&&pCache[uid].email)||'').toLowerCase())||!!V.pres[uid];
+  }
+  function canSpeak(){return mode()==='oda'&&!!R.me&&(R.owner||isRoomMember(R.me));}
+  function applyMic(){ if(!canSpeak()||P.group||V.noMic)V.micOn=false; if(V.stream)V.stream.getAudioTracks().forEach(function(t){t.enabled=V.micOn&&canSpeak();}); var m=!!(V.on&&V.micOn&&canSpeak()); if(V.pubMic!==m){V.pubMic=m;publish();} V.render(); micLabel(); }
   window.__onSpeakers=applyMic;
+  $('#micBtn').addEventListener('click',function(){if(!V.on||V.noMic||!canSpeak()||P.group)return;V.micOn=!V.micOn;applyMic();});
   function stopCamera(){
     V.pending=null;
     if(!V.on)return;
     V.on=false; if(V.stream)V.stream.getTracks().forEach(function(t){t.stop();});
-    V.stream=null; V.micOn=false;
+    V.stream=null; V.micOn=false; V.noMic=false; micLabel();
     Object.keys(V.peers).forEach(function(k){closePeer(V.peers[k]);});
     publish(); V.render(); camLabel();
   }
@@ -2925,15 +2945,26 @@ window.__gateTitle=function(state){
         }
         V.sid=Math.random().toString(36).slice(2,10);
         V.stream=s; s.getAudioTracks().forEach(function(t){t.enabled=false;}); V.on=true; V.micOn=false;
+        V.noMic=!s.getAudioTracks().length; if(V.noMic)$('#rMsg').textContent=T('mic_err');
         publish(); reconcile(); camLabel();
       })
       .catch(function(error){if(V.pending===session&&store.active===session)$('#rMsg').textContent=cameraError(error);})
       .finally(function(){if(V.pending===session)V.pending=null;});
   };
-  function camLabel(){$('#camBtn').textContent=V.on?T('cam_off'):T('cam_on');}
+  function camLabel(){$('#camBtn').textContent=V.on?T('cam_off'):T('cam_on');micLabel();}
+  function micLabel(){
+    var b=document.getElementById('micBtn'); if(!b)return;
+    b.hidden=!V.on;
+    if(!V.on)return;
+    if(P.group){b.textContent=T('voice_public_muted');b.disabled=true;}
+    else if(V.noMic){b.textContent=T('mic_none');b.disabled=true;}
+    else if(!canSpeak()){b.textContent=T('mic_no');b.disabled=true;}
+    else{b.textContent=V.micOn?T('mic_btn_off'):T('mic_btn_on');b.disabled=false;}
+    b.setAttribute('aria-pressed',V.micOn?'true':'false');
+  }
   function publish(){
     if(!R.db||!R.me)return;
-    R.db.doc('rtc/'+R.me).set(inCall()?{sid:V.sid,on:true,at:Date.now()}:{on:false,at:Date.now()}).catch(function(){});
+    R.db.doc('rtc/'+R.me).set(inCall()?{sid:V.sid,on:true,mic:!!(V.micOn&&canSpeak()),at:Date.now()}:{on:false,at:Date.now()}).catch(function(){});
   }
   function startRtc(){
     if(V.listening||!R.db)return; V.listening=true;
@@ -2990,15 +3021,20 @@ window.__gateTitle=function(state){
     if(V.on){
       var t=tile(V.stream,T('me'),true); box.appendChild(t.el);
       var b=document.createElement('button'); b.type='button'; b.className='chip';
-      if(P.group){b.textContent=T('voice_public_muted');b.disabled=true;}
-      else if(canSpeak()){b.textContent=V.micOn?T('mic_off'):T('mic_on'); b.onclick=function(){V.micOn=!V.micOn;applyMic();};}
-      else{b.textContent=T('mic_no'); b.disabled=true;}
+      if(P.group){b.textContent='🔇';b.title=T('voice_public_muted');b.disabled=true;}
+      else if(V.noMic){b.textContent='🔇';b.title=T('mic_none');b.disabled=true;}
+      else if(canSpeak()){b.textContent=V.micOn?'🎙':'🔇'; b.title=V.micOn?T('mic_off'):T('mic_on'); b.onclick=function(){V.micOn=!V.micOn;applyMic();};}
+      else{b.textContent='🔇'; b.title=T('mic_no'); b.disabled=true;}
+      b.setAttribute('aria-label',b.title); b.classList.add('mic-state');
       t.bar.appendChild(b);
 
     }
     Object.keys(V.peers).forEach(function(k){
       var p=V.peers[k], nm=((pCache[k]&&pCache[k].name)||'').split(' ')[0]||'…';
       var t=tile(p.ms,nm,false,p);
+      if(!(pCache[k]&&pCache[k].name)&&R.user&&!V.asked[k]){V.asked[k]=1;R.user.profiles([k]).then(function(ps){Object.keys(ps||{}).forEach(function(id){pCache[id]=ps[id];});V.render();}).catch(function(){});}
+      var ms=document.createElement('span'); ms.className='mic-state'; var on=!!(V.pres[k]&&V.pres[k].mic)&&!P.group;
+      ms.textContent=on?'🎙':'🔇'; ms.title=on?'🎙':'🔇'; t.bar.appendChild(ms);
       if(p.state!=='ok'){var s=document.createElement('span');s.className='mut small';s.textContent=p.state==='fail'?T('vid_fail'):T('vid_wait');t.bar.appendChild(s);}
       if(!P.members[k]){
         var invite=voiceButton('🎧',function(){inviteVoice(k);});
@@ -3013,14 +3049,35 @@ window.__gateTitle=function(state){
       }
       box.appendChild(t.el);
     });
+    fitVids();
   };
+  function fitVids(){
+    var box=$('#vids'); if(!box)return;
+    var n=box.children.length;
+    if(!n||getComputedStyle(box).position!=='absolute'){box.style.gridTemplateColumns='';return;}
+    var W=box.clientWidth,H=box.clientHeight,g=6,best=0,bc=1;
+    for(var c=1;c<=n;c++){var r=Math.ceil(n/c),w=(W-(c-1)*g)/c,h=(H-(r-1)*g)/r,s=Math.min(w,h*4/3); if(s>best){best=s;bc=c;}}
+    box.style.gridTemplateColumns='repeat('+bc+','+Math.max(40,Math.floor(best))+'px)';
+  }
+  if(window.ResizeObserver){var vb=$('#vids'); if(vb)new ResizeObserver(function(){fitVids();}).observe(vb);}
+  (function(){var vb=$('#vids'); if(vb&&window.MutationObserver)new MutationObserver(function(){fitVids();}).observe(vb,{childList:true});})();
   function tile(ms,label,mine,p){
     var el=document.createElement('div'); el.className='vt';
-    var v=(p&&p.el)||document.createElement('video'); v.autoplay=true; v.playsInline=true; v.muted=!!mine||!!P.group; if(mine)v.className='mine';
+    var v=(p&&p.el)||document.createElement('video'); v.autoplay=true; v.playsInline=true; v.muted=!!mine||!!P.group||v.dataset.needTap==='1'; if(mine)v.className='mine';
     if(ms&&v.srcObject!==ms)v.srcObject=ms; if(p)p.el=v;
     var bar=document.createElement('div'); bar.className='vbar'; var n=document.createElement('b'); n.textContent=label; bar.appendChild(n);
     el.appendChild(v); el.appendChild(bar);
-    try{var pr=v.play(); if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
+    if(!mine&&v.dataset.needTap==='1'&&!P.group)addTap();
+    try{var pr=v.play(); if(pr&&pr.catch)pr.catch(function(e){
+      if(mine||v.muted||!e||e.name!=='NotAllowedError')return;
+      v.muted=true; v.dataset.needTap='1'; v.play().catch(function(){}); addTap();
+    });}catch(e){}
+    function addTap(){
+      if(el.querySelector('.tap-sound'))return;
+      var b=document.createElement('button'); b.type='button'; b.className='chip tap-sound'; b.textContent=T('tap_sound');
+      b.onclick=function(ev){ev.stopPropagation(); document.querySelectorAll('#vids video:not(.mine)').forEach(function(x){if(x.dataset.needTap==='1'&&!P.group){x.muted=false;x.dataset.needTap='';x.play().catch(function(){});}}); document.querySelectorAll('#vids .tap-sound').forEach(function(x){x.remove();});};
+      el.appendChild(b);
+    }
     return {el:el,bar:bar};
   }
   /* Özel sesli konuşma: mikrofon ve WebRTC bağlantıları oda yayınından ayrıdır. */
@@ -3089,7 +3146,7 @@ window.__gateTitle=function(state){
     },10000);
   }
   async function inviteVoice(uid){
-    if(P.busy||mode()!=='oda'||!R.me||!R.db||uid===R.me||!R.members.includes(uid)||P.members[uid])return;
+    if(P.busy||mode()!=='oda'||!R.me||!R.db||uid===R.me||!isRoomMember(uid)||P.members[uid])return;
     P.busy=true;
     try{
       if(!P.group){
@@ -3127,7 +3184,7 @@ window.__gateTitle=function(state){
   }
   function joinVoice(group,token,expires){
     P.group=group;P.expires=expires;P.token=token;P.members={[R.me]:token};P.message='voice_joined';
-    V.micOn=false;applyMic();
+    V.micOn=false;applyMic();micLabel();
     P.unsub=R.db.doc('voiceGroups/'+group).onSnapshot(function(doc){
       if(P.group!==group||P.token!==token)return;
       var data=doc.data();
@@ -3145,6 +3202,7 @@ window.__gateTitle=function(state){
     P.peers.forEach(closePrivatePeer);P.peers.clear();
     if(P.stream)P.stream.getTracks().forEach(function(t){t.stop();});
     P.stream=null;V.micOn=false;applyMic();renderPrivateVoice();renderRoom();renderPeople();
+    document.querySelectorAll('#vids video:not(.mine)').forEach(function(x){if(x.dataset.needTap!=='1'){x.muted=false;x.play().catch(function(){});}});
   }
   function leavePrivateVoice(){
     if(!P.group)return;
@@ -3173,7 +3231,7 @@ window.__gateTitle=function(state){
       var stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
       if(P.version!==version||!P.group){stream.getTracks().forEach(function(t){t.stop();});return;}
       P.stream=stream;
-      await Promise.all(Array.from(P.peers.values(),function(p){return p.sender.replaceTrack(stream.getAudioTracks()[0]);}));
+      await Promise.all(Array.from(P.peers.values(),function(p){return p.sender?p.sender.replaceTrack(stream.getAudioTracks()[0]):null;}));
     }catch(e){if(P.version===version)voiceNotice('voice_mic_error');}
     finally{P.busy=false;renderPrivateVoice();}
   }
@@ -3195,7 +3253,9 @@ window.__gateTitle=function(state){
     var session=P.members[first]+'_'+P.members[second];
     var ref=R.db.doc('voiceGroups/'+P.group+'/signals/'+first+'/peers/'+second+'/sessions/'+session);
     var pc=new RTCPeerConnection(ICE), audio=document.createElement('audio');
-    var sender=pc.addTransceiver('audio',{direction:'sendrecv'}).sender;
+    // Teklifi yapan taraf ses kanalını kendisi açar; cevaplayan taraf teklifin kanalını kullanır
+    // (ayrı addTransceiver eşleşmez ve o kişinin sesi hiç gitmez).
+    var sender=caller?pc.addTransceiver('audio',{direction:'sendrecv'}).sender:null;
     var peer={token:token,pc:pc,audio:audio,sender:sender};
     var mine=caller?'iceA':'iceB', theirs=caller?'iceB':'iceA';
     var remote=null, applyingRemote=false, sent=0, candidates=[], written=Promise.resolve();
@@ -3203,7 +3263,7 @@ window.__gateTitle=function(state){
     audio.autoplay=true;$('#privateAudio').append(audio);
     function current(){return P.peers.get(uid)===peer;}
     function failure(){if(current())voiceNotice('voice_link_error');}
-    if(P.stream)sender.replaceTrack(P.stream.getAudioTracks()[0]).catch(failure);
+    if(P.stream&&sender)sender.replaceTrack(P.stream.getAudioTracks()[0]).catch(failure);
     pc.ontrack=function(e){audio.srcObject=new MediaStream([e.track]);audio.play().catch(function(){if(current())voiceNotice('voice_play_required');});};
     pc.onconnectionstatechange=function(){if(pc.connectionState==='failed')failure();};
     pc.onicecandidate=function(e){
@@ -3234,6 +3294,10 @@ window.__gateTitle=function(state){
         applyingRemote=true;
         pc.setRemoteDescription(description).then(function(){
           if(!current())return;
+          if(!caller){
+            var tr=pc.getTransceivers().find(function(x){return x.receiver&&x.receiver.track&&x.receiver.track.kind==='audio';});
+            if(tr){tr.direction='sendrecv'; peer.sender=tr.sender; if(P.stream)return tr.sender.replaceTrack(P.stream.getAudioTracks()[0]).then(function(){remote=description;return receive();});}
+          }
           remote=description;return receive();
         }).then(function(){if(current()&&!caller)return writeDescription('answer');}).catch(failure);
       }else if(remote)receive().catch(failure);
@@ -3244,7 +3308,7 @@ window.__gateTitle=function(state){
     Promise.all(Array.from(P.peers.values(),function(p){return p.audio.play();})).then(function(){voiceNotice('voice_joined');}).catch(function(){voiceNotice('voice_play_required');});
   });
 
-  window.__langHooks=[function(){renderSoundToggle();renderAlert();renderPrivateVoice();renderRoomDuration();camLabel();V.render();renderPeople();try{renderRoom();}catch(e){} try{updateRoomDot();}catch(e){} try{animScene();}catch(e){}}];
+  window.__langHooks=[function(){renderSoundToggle();renderAlert();renderPrivateVoice();renderRoomDuration();camLabel();micLabel();V.render();renderPeople();try{renderRoom();}catch(e){} try{updateRoomDot();}catch(e){} try{animScene();}catch(e){}}];
 
   $('#roomDuration').value=store.roomDuration; applyLook(); show(); startTicker(); setInterval(animScene,450); initSample(); updateBadge(); initRoom();
 })();
