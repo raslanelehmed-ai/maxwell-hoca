@@ -27,6 +27,21 @@ service cloud.firestore {
                             && request.resource.data.keys().hasOnly(['name', 'email', 'at']);
       allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
     }
+    // WhatsApp daveti yalnızca onaylı üyelerin okuyabildiği ayrı bir belgede tutulur.
+    match /groupInvites/whatsapp {
+      allow get: if isMember();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['url'])
+        && request.resource.data.url is string
+        && (request.resource.data.url == ''
+            || request.resource.data.url.matches('^https://chat[.]whatsapp[.]com/[A-Za-z0-9]{10,64}$'));
+    }
+    match /whatsappConfirmations/{uid} {
+      allow get: if isMember() && request.auth.uid == uid;
+      allow create, update: if isMember() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['joined'])
+        && request.resource.data.joined == true;
+    }
     // Çalışma durumu: sadece onaylılar görür, herkes sadece kendisininkini yazar
     match /status/{uid} {
       allow read: if isMember();
