@@ -339,6 +339,91 @@
   [dir=rtl] body.focus #chatCol{right:auto;left:0;transform:translateX(-105%)}
   [dir=rtl] body.focus #chatCol.open{transform:none}
   [dir=rtl] .msg.me{align-self:flex-start} [dir=rtl] .msg.max{align-self:flex-end}
+
+  /* ===== v9 · V2 tasarımı: gece lacivert/altın, gündüz krem/yeşil ===== */
+  :root{--bg:#111929;--card:#1a263a;--line:#39475c;--text:#f5f1e8;--mut:#bcc8d9;--acc:#f4cba3;--acc2:#f4cba3;--on-acc:#1f2333;
+    --ok:#7fc79a;--warn:#f2c94c;--field:#111d30;--button:#24354d;--selected:#293a54;--chat:#253750;--chat-line:#39475c;--chat-me:#2d4b43;
+    --avatar:#293a54;--side:#162034;--side-line:#344159;--dialog-shade:rgba(6,10,18,.72);--serif:Georgia,"Noto Serif","Times New Roman",serif}
+  :root[data-lighting="day"]{--bg:#f2eee5;--card:#fcfaf5;--line:#ded8cb;--text:#222b24;--mut:#545c51;--acc:#254738;--acc2:#254738;--on-acc:#fff9ed;
+    --ok:#3f7a52;--field:#f6f2ea;--button:#ebe5d8;--selected:#dce7d8;--chat:#eee8dc;--chat-line:#ded8cb;--chat-me:#dce8d6;--avatar:#d5dbc6;
+    --side:#e9e4d9;--side-line:#d9d2c3}
+  button.primary,button.chip.on,.tabs button.on,.seg button.on,body.focus #chatFab{color:var(--on-acc)}
+  button.primary:hover{filter:brightness(1.08)}
+  h1,h2,.settings-head h2,#planCard .plan-h,#onb h2,#privateVoice h2,#studyBoard h2{font-family:var(--serif);font-weight:400;letter-spacing:-.015em}
+  main>h1{font-size:34px;line-height:1.1;margin-bottom:6px}
+  #planCard .plan-h{font-size:24px}
+  .big,#rClock{font-family:var(--serif);font-weight:400;letter-spacing:-.02em}
+  .card{border-radius:12px}
+  .small,.msg.sys .mb{font-size:13px}
+  .msg .mt,.pp .st,.mem .st,.vbar,.vbar .chip{font-size:12px}
+  .st.w{background:#273d34;color:#bfe8c9}
+  :root[data-lighting="day"] .st.w{background:#dce8d6;color:#24502f}
+
+  /* sol menü (geniş ekran) / alt sekme çubuğu (telefon) */
+  #topbar{display:none}
+  #sideNav{position:fixed;z-index:880;inset-block:0;inset-inline-start:0;width:204px;display:flex;flex-direction:column;gap:30px;
+    padding:26px 12px 18px;background:var(--side);border-inline-end:1px solid var(--side-line)}
+  .brand{display:flex;align-items:center;gap:11px;font:23px/1 var(--serif);letter-spacing:-.03em;color:var(--text)}
+  .brand img{width:42px;height:42px;flex:none}
+  #sideNav .brand{padding:0 6px}
+  #sideNav nav{display:grid;gap:4px}
+  #sideNav nav button{display:flex;align-items:center;gap:11px;border:0;background:none;padding:11px 10px;border-radius:8px;
+    text-align:start;font-size:14px;color:var(--text);min-height:44px}
+  #sideNav nav button:hover{background:var(--selected);border:0}
+  #sideNav nav button[aria-current="page"]{background:var(--selected);font-weight:600}
+  #sideNav svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #sideNav .s{display:none}
+  body{padding-inline-start:204px}
+  main{padding-top:30px}
+  #settingsDialog{inset:20px auto auto 216px}
+  [dir=rtl] #settingsDialog{inset:20px 216px auto auto}
+  [dir=rtl] #privateVoice{right:auto;left:12px}
+  [dir=rtl] body.focus #chatFab{right:auto;left:16px}
+  @media(max-width:899px){
+    #sideNav{inset-block:auto 0;inset-inline:0;width:auto;flex-direction:row;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));
+      border-inline-end:0;border-top:1px solid var(--side-line)}
+    #sideNav .brand{display:none}
+    #sideNav nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;width:100%}
+    #sideNav nav button{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;font-size:12px;line-height:1.1;text-align:center;min-height:50px}
+    #sideNav .l{display:none} #sideNav .s{display:inline}
+    body{padding-inline-start:0;padding-bottom:64px}
+    main{padding-top:18px}
+    main>h1::before{content:"";display:inline-block;width:30px;height:30px;background:url(logo.svg) center/contain no-repeat;vertical-align:-3px;margin-inline-end:10px}
+    body.focus main{padding-top:10px}
+    #settingsDialog,[dir=rtl] #settingsDialog{inset:12px auto auto 12px;max-height:calc(100dvh - 88px)}
+    body.focus #chatFab{bottom:76px}
+    body.focus #chatCol{bottom:62px}
+  }
+
+  /* giriş ekranı */
+  #gate{display:grid;grid-template-columns:minmax(320px,34%) minmax(0,1fr);padding:0;align-items:stretch;justify-content:stretch}
+  #gate .gate-copy{display:flex;flex-direction:column;padding:36px 42px;background:var(--side);border-inline-end:1px solid var(--side-line);overflow:auto;min-height:0}
+  #gate .box{margin:auto 0;max-width:360px;width:100%;text-align:start;background:none;border:0;padding:24px 0}
+  #gateTitle{font:400 clamp(46px,5.2vw,80px)/.95 var(--serif);letter-spacing:-.045em;margin:0 0 20px}
+  #gateTitle em{color:var(--acc);font-style:italic}
+  #gate #gateMsg{font-size:16px;line-height:1.6;color:var(--text)}
+  #gate #gateIntro{color:var(--mut)}
+  #gate #appInstall{width:auto;margin:0 0 12px}
+  #gate .gate-art{position:relative;background:#0d1420 url(maxwell-seedance-poster.jpg) 50% 45%/cover no-repeat;min-height:240px}
+  #gate .gate-art .chalk{position:absolute;top:20%;left:16%;right:12%;text-align:center;color:#eee2c7;font-family:var(--serif);transform:rotate(-1deg)}
+  #gate .gate-art .chalk span{display:block;font-size:clamp(34px,4.4vw,72px);letter-spacing:-.04em}
+  #gate .gate-art .chalk i{display:block;margin-top:14px;color:#ccc6a5;font-size:clamp(16px,1.6vw,24px);letter-spacing:.06em}
+  @media(max-width:820px){
+    #gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;overflow:auto}
+    #gate .gate-art{order:-1;aspect-ratio:16/9;min-height:0;background-position:50% 50%}
+    #gate .gate-copy{border:0;padding:20px 22px 28px}
+    #gate .box{margin:0;padding-top:18px}
+    #gateTitle{font-size:46px}
+  }
+
+  /* Maxwell'in "nasıl gitti?" bandı */
+  #alertBanner{background:#362821;color:#ffe9d2;border:1px solid #bf875c}
+  #alertBanner button{background:#f4cba3;color:#232333}
+
+  /* kalabalık oda: 5+ kişide 3, 10+ kişide 4 sütun */
+  .studyRoomFilm > #vids:has(> .vt:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .studyRoomFilm > #vids:has(> .vt:nth-child(10)){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .voice-left{margin-inline-start:6px;color:var(--mut);font-variant-numeric:tabular-nums}
 </style>
 <script>
 /* ==== SİTE AYARLARI (Firebase konsolundan kopyalanan değerler) ==== */
@@ -362,6 +447,17 @@ window.SITE_CONFIG={
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
 </head>
 <body>
+<aside id="sideNav" aria-label="Ana menü">
+  <div class="brand"><img src="logo.svg" alt="" width="42" height="42"><span>Maxwell<br>Hoca</span></div>
+  <nav>
+    <button type="button" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/></svg><span class="l">Ana ekran</span><span class="s">Ana</span></button>
+    <button type="button" data-nav="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span class="l">Görevler</span><span class="s">Görevler</span></button>
+    <button type="button" data-nav="focus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="l">Odak oturumu</span><span class="s">Odak</span></button>
+    <button type="button" data-nav="room"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.6 4.6 0 0 1 21 19"/></svg><span class="l">Çalışma odası</span><span class="s">Oda</span></button>
+    <button type="button" data-nav="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5 4 21l3.2-1.3A8 8 0 1 0 5 18.5Z"/></svg><span class="l">Sohbet</span><span class="s">Sohbet</span></button>
+    <button type="button" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="l">Ayarlar</span><span class="s">Ayarlar</span></button>
+  </nav>
+</aside>
 <div id="topbar">
   <button type="button" id="settingsOpen" aria-label="Ayarlar" aria-haspopup="dialog" aria-controls="settingsDialog" aria-expanded="false"><span aria-hidden="true"></span></button>
 </div>
@@ -499,9 +595,10 @@ window.SITE_CONFIG={
   </div>
 </div>
 <div id="gate">
+  <div class="gate-copy">
+  <div class="brand"><img src="logo.svg" alt="" width="42" height="42"><span>Maxwell<br>Hoca</span></div>
   <div class="box">
-    <img src="logo.svg" alt="" width="72" height="72" style="display:block;margin:0 auto 4px">
-    <h2>Maxwell Hoca</h2>
+    <h1 id="gateTitle">Maxwell Hoca</h1>
     <p class="mut" id="gateMsg">Yükleniyor…</p>
     <button type="button" id="appInstall" class="chip" hidden style="margin:2px auto 10px">⬇ Bilgisayara uygulama olarak yükle</button>
     <p id="gateIntro" hidden>Hedefini yaz, Maxwell Hoca’yla sessizce çalış, süre dolunca ilerlemeni paylaş.</p>
@@ -510,7 +607,20 @@ window.SITE_CONFIG={
     <button type="button" id="gateOut" hidden>Çıkış yap</button>
     <p class="mut small" id="gateErr" style="margin:12px 0 0"></p>
   </div>
+  </div>
+  <div class="gate-art" aria-hidden="true"><div class="chalk"><span id="gateChalk">Çalışma odası</span><i>∇ × E = −∂B/∂t</i></div></div>
 </div>
+<script>
+// Giriş ekranı başlığı: duruma ve dile göre
+window.__gateTitle=function(state){
+  var L=(document.documentElement.lang||'tr').slice(0,2);
+  var D={tr:{login:'Birlikte <em>çalışalım.</em>',request:'Erişim iste',pending:'Onay bekleniyor',error:'Bağlantı sorunu',wait:'Maxwell Hoca',chalk:'Çalışma odası'},
+    en:{login:'Let’s <em>study together.</em>',request:'Request access',pending:'Waiting for approval',error:'Connection problem',wait:'Maxwell Hoca',chalk:'Study room'},
+    ar:{login:'لندرس <em>معاً.</em>',request:'طلب الوصول',pending:'بانتظار الموافقة',error:'مشكلة في الاتصال',wait:'الأستاذ ماكسويل',chalk:'غرفة الدراسة'}};
+  var d=D[L]||D.tr; var c=document.getElementById('gateChalk'); if(c)c.textContent=d.chalk;
+  return d[state]||d.wait;
+};
+</script>
 <div id="alertBanner" role="alert" hidden>
   <span aria-hidden="true">⏰</span><span id="alertTxt">Süre doldu. Maxwell Hoca ilerlemeni soruyor.</span>
   <button type="button" id="alertGo">Cevapla</button>
@@ -1969,6 +2079,7 @@ window.SITE_CONFIG={
     leavePrivateVoice();
     if(settings.open)settings.close();
     g.hidden=false;
+    g.dataset.state=state; var gt=document.getElementById('gateTitle'); if(gt&&window.__gateTitle)gt.innerHTML=window.__gateTitle(state);
     $('#gateMsg').textContent=msg||'';
     $('#gateLogin').hidden=state!=='login'; $('#gateIntro').hidden=state!=='login';
     $('#gateReq').hidden=state!=='request';
@@ -2921,12 +3032,21 @@ window.SITE_CONFIG={
     incoming.forEach(function(i){
       var li=document.createElement('li');
       var text=document.createElement('p'); text.textContent=T('voice_invited',{name:voiceName(i.from)});
+      var left=document.createElement('span'); left.className='voice-left'; left.dataset.exp=i.expires; text.append(left);
       var accept=voiceButton(T('voice_accept'),function(){acceptVoice(i);});
-      accept.disabled=P.busy||!!P.group;
+      accept.disabled=P.busy||!!P.group; accept.classList.add('primary');
       li.append(text,accept,voiceButton(T('voice_decline'),function(){i.ref.delete().catch(function(){voiceNotice('voice_error');});}));
       invites.append(li);
     });
   }
+  setInterval(function(){
+    var gone=false;
+    document.querySelectorAll('#voiceInvites .voice-left').forEach(function(s){
+      var ms=+s.dataset.exp-Date.now(); if(ms<=0){gone=true;return;}
+      var x=Math.ceil(ms/1000); s.textContent='· '+Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+    });
+    if(gone)renderPrivateVoice();
+  },1000);
   function getVoiceNames(ids){
     if(!R.user)return;
     R.user.profiles(ids).then(function(profiles){
@@ -3132,6 +3252,54 @@ window.SITE_CONFIG={
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(document.getElementById('gate'),{attributes:true,attributeFilter:['hidden']});
   sync();
+})();
+</script>
+<script>
+// Sol menü / alt sekme çubuğu: mevcut bölümleri açar
+(function(){
+  var nav=document.getElementById('sideNav'); if(!nav)return;
+  var $=function(s){return document.querySelector(s);};
+  var L={tr:['Ana ekran','Görevler','Odak oturumu','Çalışma odası','Sohbet','Ayarlar','Ana','Görevler','Odak','Oda','Sohbet','Ayarlar','Ana menü'],
+    en:['Home','Tasks','Focus session','Study room','Chat','Settings','Home','Tasks','Focus','Room','Chat','Settings','Main menu'],
+    ar:['الرئيسية','المهام','جلسة التركيز','غرفة الدراسة','المحادثة','الإعدادات','الرئيسية','المهام','تركيز','الغرفة','محادثة','الإعدادات','القائمة الرئيسية']};
+  var keys=['home','tasks','focus','room','chat','settings'], last='home';
+  function lang(){
+    var d=L[(document.documentElement.lang||'tr').slice(0,2)]||L.tr;
+    keys.forEach(function(k,i){var b=nav.querySelector('[data-nav='+k+']');b.querySelector('.l').textContent=d[i];b.querySelector('.s').textContent=d[i+6];b.setAttribute('aria-label',d[i]);});
+    nav.setAttribute('aria-label',d[12]);
+    var g=document.getElementById('gate'); if(g&&!g.hidden&&window.__gateTitle){var gt=document.getElementById('gateTitle');if(gt)gt.innerHTML=window.__gateTitle(g.dataset.state||'wait');}
+  }
+  function mark(k){last=k;nav.querySelectorAll('[data-nav]').forEach(function(b){if(b.dataset.nav===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+  function focusMode(){return document.body.classList.contains('focus');}
+  function drawerOpen(){var c=$('#chatCol');return c&&c.classList.contains('open');}
+  function closeSettings(){var d=$('#settingsDialog');if(d&&d.open){var c=$('#settingsClose');if(c)c.click();else d.close();}}
+  function panel(tab){
+    closeSettings();
+    if(focusMode()&&!drawerOpen())$('#chatFab').click();
+    var b=$(tab); if(b)b.click();
+    if(!focusMode()){var c=$('#chatCol'); if(c&&window.innerWidth<880)c.scrollIntoView({behavior:'smooth',block:'start'});}
+  }
+  function top(){closeSettings(); if(focusMode()&&drawerOpen())$('#drawerClose').click(); window.scrollTo({top:0,behavior:'smooth'});}
+  var act={
+    home:top,
+    focus:function(){
+      if(focusMode()){top();return;}
+      closeSettings(); var pc=$('#planCard'); if(pc)pc.scrollIntoView({behavior:'smooth',block:'center'});
+      var i=$('#intent'); if(i)setTimeout(function(){i.focus({preventScroll:true});},350);
+    },
+    tasks:function(){panel('#tabTasks');},
+    room:function(){panel('#tabRoom');},
+    chat:function(){panel('#tabChat');},
+    settings:function(){var d=$('#settingsDialog'); if(d&&d.open)return; var o=$('#settingsOpen'); if(o)o.click();}
+  };
+  nav.addEventListener('click',function(e){var b=e.target.closest('[data-nav]'); if(!b)return; var k=b.dataset.nav; var prev=last; mark(k); act[k](); if(k==='settings')nav.dataset.prev=prev;});
+  // diğer yollardan açılan bölümleri menüde işaretle
+  [['#tabChat','chat'],['#tabTasks','tasks'],['#tabRoom','room']].forEach(function(x){var b=$(x[0]); if(b)b.addEventListener('click',function(){if(last!=='settings')mark(x[1]);});});
+  var dc=$('#drawerClose'); if(dc)dc.addEventListener('click',function(){mark(focusMode()?'focus':'home');});
+  var sd=$('#settingsDialog'); if(sd)sd.addEventListener('close',function(){mark(nav.dataset.prev&&nav.dataset.prev!=='settings'?nav.dataset.prev:(focusMode()?'focus':'home'));});
+  new MutationObserver(function(){ if(focusMode()&&last==='home')mark('focus'); if(!focusMode()&&last==='focus')mark('home'); }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(lang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  lang();
 })();
 </script>
 <div id="appUpdate" hidden role="status" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2000;display:flex;gap:10px;align-items:center;background:#16213A;color:#F6F3EC;border:1px solid #2c3a5c;border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:14px">
