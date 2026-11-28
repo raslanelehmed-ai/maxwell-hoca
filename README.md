@@ -29,6 +29,7 @@ Firestore kuralları değişirse `firestore.rules` içeriğini Firebase Console 
 
 ## Sürüm notları
 
+- **v7:** Link önizlemesi (açıklama + resim), veri tasarrufu açıkken video inmez, Firestore kayıtlarına boyut sınırı, yayın adresi maxwell-hoca.pages.dev (Cloudflare Pages).
 - **v6:** v5 özellikleri yeni çalışma odasıyla birleştirildi; TURN desteği (`iceServers`); tahtada işaretlenen görev yerinde kalır; geniş ekranda odak modunda sayaç sahnenin yanında; özel konuşmada eski "Davet gönderildi" yazısı temizlenir.
 - **Çalışma odası:** Seedance videosu, tahtada görev listesi, kameralar tahtada, 🎧 ile özel konuşma daveti.
 - **v5:** Giriş açıklaması, "Çalışma planı" kartı, hedefi hatırlatan check-in, Bitirdim / Devam edeceğim / Takıldım düğmeleri, ekran ve sekme başlığı uyarısı, ses aç/kapa, 30 saniyelik test oturumu, sekmeler arası tekrar etmeyen soru.

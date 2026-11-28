@@ -29,17 +29,27 @@ service cloud.firestore {
     // Çalışma durumu: sadece onaylılar görür, herkes sadece kendisininkini yazar
     match /status/{uid} {
       allow read: if isMember();
-      allow write: if isMember() && request.auth.uid == uid;
+      allow write: if isMember() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['state', 'intent', 'elapsed', 'updatedAt'])
+        && request.resource.data.state is string && request.resource.data.state.size() <= 20
+        && (!('intent' in request.resource.data) || (request.resource.data.intent is string && request.resource.data.intent.size() <= 300));
     }
     // İsim ve e-posta: onaylılar görür, herkes sadece kendisininkini yazar
     match /profiles/{uid} {
       allow read: if isMember() || (signedIn() && request.auth.uid == uid);
-      allow write: if signedIn() && request.auth.uid == uid;
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.resource.data.size() <= 8
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 100))
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 200));
     }
     // Çalışma saatleri: onaylılar görür, herkes sadece kendi saatini yazar
     match /stats/{uid} {
       allow read: if isMember();
-      allow write: if isMember() && request.auth.uid == uid;
+      allow write: if isMember() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['days', 'charName', 'look', 'updatedAt'])
+        && (!('days' in request.resource.data) || (request.resource.data.days is map && request.resource.data.days.size() <= 40))
+        && (!('charName' in request.resource.data) || (request.resource.data.charName is string && request.resource.data.charName.size() <= 60))
+        && (!('look' in request.resource.data) || (request.resource.data.look is string && request.resource.data.look.size() <= 30));
     }
     // Görüntülü oda: kim kamerasını açtı
     match /rtc/{uid} {
