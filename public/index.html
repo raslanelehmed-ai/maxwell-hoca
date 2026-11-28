@@ -2012,12 +2012,21 @@ window.SITE_CONFIG={
             .then(function(){reqExists=true;decide();})
             .catch(function(e){$('#gateErr').textContent='İstek gönderilemedi: '+(e&&e.message||e);});
         };
-        unsubM=fs.doc('room/members').onSnapshot(function(d){
-          var v=(d&&d.data&&d.data())||{};
-          G.emails=v.emails||[]; G.speakers=v.speakers||[]; if(window.__onSpeakers)window.__onSpeakers();
-          approved=owner||(v.ids||[]).indexOf(u.uid)>=0||G.emails.indexOf(email)>=0;
-          decide();
-        },function(e){ if(owner){approved=true;decide();} else gate('error','Bağlantı hatası: '+(e&&e.message||e)); });
+        // Onaylı liste sadece üyelere açık: okunamıyorsa (permission-denied) üye değilsin demektir.
+        // Onay gelince fark etmek için 15 sn'de bir yeniden dener.
+        function watchMembers(){
+          unsubM=fs.doc('room/members').onSnapshot(function(d){
+            var v=(d&&d.data&&d.data())||{};
+            G.emails=v.emails||[]; G.speakers=v.speakers||[]; if(window.__onSpeakers)window.__onSpeakers();
+            approved=owner||(v.ids||[]).indexOf(u.uid)>=0||G.emails.indexOf(email)>=0;
+            decide();
+          },function(e){
+            if(owner){approved=true;decide();return;}
+            if(e&&e.code==='permission-denied'){approved=false;decide();if(!done)setTimeout(function(){if(!done&&firebase.auth().currentUser&&firebase.auth().currentUser.uid===u.uid)watchMembers();},15000);return;}
+            gate('error','Bağlantı hatası: '+(e&&e.message||e));
+          });
+        }
+        watchMembers();
         if(!owner){
           unsubR=fs.doc('requests/'+u.uid).onSnapshot(function(d){reqExists=!!(d&&d.exists); if(!approved)decide();},function(){});
         }

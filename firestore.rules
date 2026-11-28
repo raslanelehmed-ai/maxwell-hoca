@@ -14,9 +14,10 @@ service cloud.firestore {
              && (request.auth.uid in members().get('ids', [])
                  || (request.auth.token.email_verified == true && myEmail() in members().get('emails', []))));
     }
-    // Onaylı liste: giriş yapan okuyabilir (kendisi onaylı mı diye bakmak için), sadece sen değiştirirsin
+    // Onaylı liste (e-postalar içerir): sadece üyeler ve sen okursun, sadece sen değiştirirsin.
+    // Üye olmayan okuyamaz; site bunu "henüz onaylı değil" diye anlar.
     match /room/{doc} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow write: if isOwner();
     }
     // Erişim istekleri: herkes sadece kendi isteğini yazar/görür, sen hepsini görür ve silersin
