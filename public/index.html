@@ -452,6 +452,32 @@
   @container (max-width:560px){ .studyRoomFilm > #vids{overflow:visible} }
   #micBtn[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
   .voice-left{margin-inline-start:6px;color:var(--mut);font-variant-numeric:tabular-nums}
+
+  /* Yönetim */
+  #adminDialog{box-sizing:border-box;width:min(920px,calc(100% - 24px));max-height:calc(100dvh - 40px);overflow:auto;padding:22px;
+    color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:14px}
+  #adminDialog::backdrop{background:var(--dialog-shade)}
+  .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  .admin-sec{margin:0}
+  #adminDialog input[type=url]{width:100%;background:var(--field);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font:inherit;outline:none}
+  #adminDialog input[type=url]:focus{border-color:var(--acc)}
+  .admin-sec h3{font:400 20px/1.2 var(--serif);margin:0 0 10px}
+  #adminRequests,#adminMembers{grid-column:span 1}
+  .admin-mem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .admin-mem:last-child{border-bottom:0}
+  .admin-mem .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--avatar);font-weight:700;flex:none}
+  .admin-mem .who{flex:1;min-width:0}
+  .admin-mem .who b,.admin-mem .who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .admin-mem .tag-owner{font-size:12px;color:var(--acc)}
+  #adminDialog .req{gap:8px}
+  #sideNav nav button{position:relative}
+  .nav-badge{position:absolute;top:6px;inset-inline-start:26px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+    background:#e4572e;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center}
+  @media(max-width:899px){
+    #sideNav nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+    .nav-badge{top:2px;inset-inline-start:calc(50% + 4px)}
+  }
+  @media(max-width:700px){.admin-grid{grid-template-columns:minmax(0,1fr)}#adminDialog{padding:16px}}
 </style>
 <script>
 /* ==== SİTE AYARLARI (Firebase konsolundan kopyalanan değerler) ==== */
@@ -484,6 +510,7 @@ window.SITE_CONFIG={
     <button type="button" data-nav="room"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.6 4.6 0 0 1 21 19"/></svg><span class="l">Çalışma odası</span><span class="s">Oda</span></button>
     <button type="button" data-nav="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5 4 21l3.2-1.3A8 8 0 1 0 5 18.5Z"/></svg><span class="l">Sohbet</span><span class="s">Sohbet</span></button>
     <button type="button" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="l">Ayarlar</span><span class="s">Ayarlar</span></button>
+    <button type="button" data-nav="admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span class="l">Yönetim</span><span class="s">Yönetim</span><i class="nav-badge" hidden></i></button>
   </nav>
 </aside>
 <button type="button" id="sideNavToggle" aria-controls="sideNav" aria-expanded="true" aria-label="Menüyü kapat" title="Menüyü kapat">
@@ -600,6 +627,55 @@ window.SITE_CONFIG={
     <section id="panelLanguage" class="settings-panel" role="tabpanel" aria-labelledby="tabLanguage" tabindex="0" hidden>
       <label for="langSel" data-setting-text="settings_language">Dil Ayarı</label>
       <select id="langSel" aria-label="Dil / Language / اللغة"><option value="tr">TR · Türkçe</option><option value="en">EN · English</option><option value="ar">AR · العربية</option></select>
+    </section>
+  </div>
+</dialog>
+<dialog id="adminDialog" aria-labelledby="adminTitle">
+  <header class="settings-head">
+    <h2 id="adminTitle">Yönetim</h2>
+    <button type="button" id="adminClose">Kapat</button>
+  </header>
+  <p class="mut small" style="margin:-6px 0 14px">Bu sekmeyi sadece sen görürsün. Odaya kimin girebileceğini buradan yönetirsin.</p>
+  <p class="mut small" id="adminErr" role="status"></p>
+  <div class="admin-grid">
+    <section class="card admin-sec" id="adminRequests">
+      <h3>Bekleyen istekler <span id="reqCount" class="mut small"></span></h3>
+      <div id="reqList"></div>
+            
+    </section>
+    <section class="card admin-sec" id="adminMembers">
+      <h3>Üyeler <span id="adminMemCount" class="mut small"></span></h3>
+      <div id="adminMemList"></div>
+    </section>
+    <section class="card admin-sec">
+      <h3>E-postayla ekle</h3>
+      <p class="mut small" style="margin:4px 0 8px">Eklediğin kişi siteye ilk girişinde onay beklemeden içeri alınır.</p>
+            <div class="row" style="flex-wrap:nowrap;margin-bottom:6px">
+              <input type="email" id="emailIn" placeholder="arkadas@gmail.com" autocomplete="off" style="flex:1">
+              <button type="button" class="primary" id="emailAdd" style="padding:10px 14px">Ekle</button>
+            </div>
+            <div id="emailList" class="mut small" style="margin-bottom:14px"></div>
+            
+    </section>
+    <section class="card admin-sec">
+      <h3>İsimle bul ve ekle</h3>
+      <p class="mut small" style="margin:4px 0 8px">Odaya sadece sen kişi ekleyip çıkarabilirsin.</p>
+            <input type="text" id="memSearch" placeholder="İsim ya da e-posta ara…" autocomplete="off">
+            <ul class="hits" id="memHits"></ul>
+          
+    </section>
+    <section class="card admin-sec">
+      <h3>WhatsApp daveti</h3>
+      <form id="whatsappSettings">
+              <label for="whatsappLink">Topluluk davet bağlantısı</label>
+              <p class="mut small" style="margin:4px 0 8px">Bağlantıyı yalnızca onaylı üyeler görür. Daveti kapatmak için alanı boş bırakıp kaydet.</p>
+              <div class="row" style="margin-bottom:6px">
+                <input type="url" id="whatsappLink" placeholder="https://chat.whatsapp.com/…" autocomplete="off" style="flex:1">
+                <button type="submit" class="chip">Kaydet</button>
+              </div>
+              <p id="whatsappSettingsStatus" class="mut small" role="status"></p>
+            </form>
+            
     </section>
   </div>
 </dialog>
@@ -1039,30 +1115,7 @@ window.__gateTitle=function(state){
         <p class="mut small" id="modeHint" style="margin:8px 2px 0"></p>
         <div id="roomBody">
           <div id="memList"></div>
-          <div id="ownerBox" hidden style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
-            <b>Bekleyen istekler <span id="reqCount" class="mut small"></span></b>
-            <div id="reqList" style="margin:6px 0 14px"></div>
-            <form id="whatsappSettings" style="margin-bottom:14px">
-              <label for="whatsappLink"><b>WhatsApp topluluk davet bağlantısı</b></label>
-              <p class="mut small" style="margin:4px 0 8px">Bağlantıyı yalnızca onaylı üyeler görür. Daveti kapatmak için alanı boş bırakıp kaydet.</p>
-              <div class="row" style="margin-bottom:6px">
-                <input type="url" id="whatsappLink" placeholder="https://chat.whatsapp.com/…" autocomplete="off" style="flex:1">
-                <button type="submit" class="chip">Kaydet</button>
-              </div>
-              <p id="whatsappSettingsStatus" class="mut small" role="status"></p>
-            </form>
-            <b>E-postayla ekle</b>
-            <p class="mut small" style="margin:4px 0 8px">Eklediğin kişi siteye ilk girişinde onay beklemeden içeri alınır.</p>
-            <div class="row" style="flex-wrap:nowrap;margin-bottom:6px">
-              <input type="email" id="emailIn" placeholder="arkadas@gmail.com" autocomplete="off" style="flex:1">
-              <button type="button" class="primary" id="emailAdd" style="padding:10px 14px">Ekle</button>
-            </div>
-            <div id="emailList" class="mut small" style="margin-bottom:14px"></div>
-            <b>Arkadaşını ekle</b>
-            <p class="mut small" style="margin:4px 0 8px">Odaya sadece sen kişi ekleyip çıkarabilirsin.</p>
-            <input type="text" id="memSearch" placeholder="İsim ya da e-posta ara…" autocomplete="off">
-            <ul class="hits" id="memHits"></ul>
-          </div>
+          <div id="ownerBox" hidden></div>
         </div>
         <div id="authBox" style="margin-top:14px" hidden>
           <button type="button" class="primary" id="gLogin" style="width:100%">Google ile giriş yap</button>
@@ -2040,13 +2093,13 @@ window.__gateTitle=function(state){
     var oda=mode()==='oda';
     $('#modeHint').textContent=oda?T('hint_room'):T('hint_solo');
     if(!R.ready){$('#memList').innerHTML='<p class="mut small" style="margin-top:12px">'+(R.failed?(R.failMsg||'Oda bağlanamadı.'):'Oda bağlanıyor…')+'</p>';return;}
-    $('#ownerBox').hidden=!R.owner;
+    $('#ownerBox').hidden=true; renderAdmin();
     var ids=R.members.slice();
     if(R.owner&&ids.indexOf(R.me)<0) ids.unshift(R.me);
     var ps={}; try{ps=await R.user.profiles(ids)||{};}catch(e){}
     if(tok!==rTok) return;
     var box=$('#memList'); box.innerHTML='';
-    if(!R.members.length){box.innerHTML='<p class="mut small" style="margin-top:12px">'+(R.owner?'Odada henüz kimse yok. Aşağıdan arkadaşını ekle.':'Bu odaya henüz eklenmedin. Oda sahibinin seni eklemesi gerekiyor.')+'</p>';}
+    if(!R.members.length){box.innerHTML='<p class="mut small" style="margin-top:12px">'+(R.owner?'Odada henüz kimse yok. Menüdeki Yönetim sekmesinden arkadaşını ekle.':'Bu odaya henüz eklenmedin. Oda sahibinin seni eklemesi gerekiyor.')+'</p>';}
     ids.forEach(function(id){
       if(R.members.indexOf(id)<0 && id!==R.me) return;
       var p=ps[id]||{}, nm=(p.name||'')||(id===R.me?'Sen':'Biri');
@@ -2068,7 +2121,7 @@ window.__gateTitle=function(state){
         var invite=voiceButton(T('voice_invite'),function(){inviteVoice(id);});
         row.appendChild(invite);
       }
-      if(R.owner){
+      if(false){
         var bt=document.createElement('button'); bt.type='button'; bt.className='chip x';
         var inR=R.members.indexOf(id)>=0;
         bt.textContent=inR?(id===R.me?'Çık':'Çıkar'):'Ekle'; if(id===R.me&&!inR)bt.textContent='Odaya gir';
@@ -2080,7 +2133,7 @@ window.__gateTitle=function(state){
   }
   function setMembers(list){
     var u=[]; list.forEach(function(x){if(x&&u.indexOf(x)<0)u.push(x)});
-    R.db.doc('room/members').set({ids:u.slice(0,30),updatedAt:Date.now()},{merge:true}).catch(function(e){$('#roomErr').textContent='Kaydedilemedi: '+(e&&e.message||e);});
+    R.db.doc('room/members').set({ids:u.slice(0,30),updatedAt:Date.now()},{merge:true}).catch(function(e){$('#adminErr').textContent='Kaydedilemedi: '+(e&&e.message||e);});
   }
   var searchT=null;
   async function doSearch(){
@@ -2318,13 +2371,57 @@ window.__gateTitle=function(state){
     fs.doc('room/members').onSnapshot(function(d){var v=(d&&d.data&&d.data())||{}; G.emails=v.emails||[]; setTimeout(reconcile,50); renderOwner();},function(){});
     $('#emailAdd').onclick=function(){
       var e=$('#emailIn').value.trim().toLowerCase();
-      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$('#roomErr').textContent='Geçerli bir e-posta yaz.';return;}
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$('#adminErr').textContent='Geçerli bir e-posta yaz.';return;}
       var list=G.emails.filter(function(x){return x!==e}).concat([e]).slice(0,50);
-      fs.doc('room/members').set({emails:list,updatedAt:Date.now()},{merge:true}).then(function(){$('#emailIn').value='';$('#roomErr').textContent='';})
-        .catch(function(err){$('#roomErr').textContent='Eklenemedi: '+(err&&err.message||err);});
+      fs.doc('room/members').set({emails:list,updatedAt:Date.now()},{merge:true}).then(function(){$('#emailIn').value='';$('#adminErr').textContent='';})
+        .catch(function(err){$('#adminErr').textContent='Eklenemedi: '+(err&&err.message||err);});
     };
   }
+  var adminTok=0;
+  async function renderAdmin(){
+    var nb=document.querySelector('#sideNav [data-nav=admin]');
+    if(nb){nb.hidden=!R.owner; var bd=nb.querySelector('.nav-badge'); bd.hidden=!(R.owner&&G.requests.length); bd.textContent=G.requests.length||'';}
+    if(!R.owner||!R.user)return;
+    var box=$('#adminMemList'); if(!box)return;
+    var tok=++adminTok, ids=R.members.slice(); if(ids.indexOf(R.me)<0)ids.unshift(R.me);
+    var ps={}; try{ps=await R.user.profiles(ids)||{};}catch(e){}
+    if(tok!==adminTok)return;
+    box.innerHTML='';
+    var known={};
+    ids.forEach(function(id){
+      var p=ps[id]||{}, mail=(p.email||'').toLowerCase(); if(mail)known[mail]=1;
+      var row=document.createElement('div'); row.className='admin-mem';
+      var av=document.createElement('div'); av.className='av'; av.textContent=((p.name||mail||'?')[0]||'?').toUpperCase();
+      var who=document.createElement('div'); who.className='who';
+      var b=document.createElement('b'); b.textContent=(p.name||'İsimsiz')+(id===R.me?' (sen)':'');
+      var s=document.createElement('span'); s.className='mut small'; s.textContent=mail||'—';
+      who.append(b,s); row.append(av,who);
+      if(id===R.me){var o=document.createElement('span'); o.className='tag-owner'; o.textContent='Oda sahibi'; row.append(o);}
+      else{
+        var x=document.createElement('button'); x.type='button'; x.className='chip'; x.textContent='Odadan çıkar';
+        x.onclick=function(){
+          if(!confirm((p.name||mail||'Bu kişi')+' odadan çıkarılsın mı?'))return;
+          setMembers(R.members.filter(function(y){return y!==id;}));
+          if(mail&&G.emails.indexOf(mail)>=0)R.db.doc('room/members').set({emails:G.emails.filter(function(y){return y!==mail;}),updatedAt:Date.now()},{merge:true});
+        };
+        row.append(x);
+      }
+      box.appendChild(row);
+    });
+    G.emails.forEach(function(mail){
+      if(known[mail])return;
+      var row=document.createElement('div'); row.className='admin-mem';
+      var av=document.createElement('div'); av.className='av'; av.textContent=(mail[0]||'?').toUpperCase();
+      var who=document.createElement('div'); who.className='who';
+      var b=document.createElement('b'); b.textContent=mail;
+      var s=document.createElement('span'); s.className='mut small'; s.textContent='Onaylı · henüz giriş yapmadı';
+      who.append(b,s); row.append(av,who); box.appendChild(row);
+    });
+    $('#adminMemCount').textContent='('+box.children.length+')';
+  }
+  window.__renderAdmin=renderAdmin;
   function renderOwner(){
+    renderAdmin();
     var box=$('#reqList'); if(!box) return; box.innerHTML='';
     $('#reqCount').textContent=G.requests.length?'('+G.requests.length+')':'';
     if(!G.requests.length) box.innerHTML='<span class="mut small">Bekleyen istek yok.</span>';
@@ -2343,7 +2440,7 @@ window.__gateTitle=function(state){
       var d=document.createElement('div'); d.className='req';
       var t=document.createElement('span'); t.textContent=e;
       var x=document.createElement('button'); x.type='button'; x.className='chip'; x.textContent='Kaldır';
-      x.onclick=function(){R.db.doc('room/members').set({emails:G.emails.filter(function(y){return y!==e}),updatedAt:Date.now()},{merge:true});};
+      x.onclick=function(){if(!confirm(e+' listeden kaldırılsın mı?'))return;R.db.doc('room/members').set({emails:G.emails.filter(function(y){return y!==e}),updatedAt:Date.now()},{merge:true});};
       d.appendChild(t); d.appendChild(x); el.appendChild(d);
     });
   }
@@ -3460,6 +3557,7 @@ window.__gateTitle=function(state){
     var d=L[(document.documentElement.lang||'tr').slice(0,2)]||L.tr;
     keys.forEach(function(k,i){var b=nav.querySelector('[data-nav='+k+']');b.querySelector('.l').textContent=d[i];b.querySelector('.s').textContent=d[i+6];b.setAttribute('aria-label',d[i]);});
     nav.setAttribute('aria-label',d[12]);
+    var an=nav.querySelector('[data-nav=admin]'); if(an){var A={tr:'Yönetim',en:'Admin',ar:'الإدارة'}[(document.documentElement.lang||'tr').slice(0,2)]||'Yönetim'; an.querySelector('.l').textContent=A; an.querySelector('.s').textContent=A; an.setAttribute('aria-label',A);}
     syncToggle();
     var g=document.getElementById('gate'); if(g&&!g.hidden&&window.__gateTitle){var gt=document.getElementById('gateTitle');if(gt)gt.innerHTML=window.__gateTitle(g.dataset.state||'wait');}
   }
@@ -3484,12 +3582,15 @@ window.__gateTitle=function(state){
     tasks:function(){panel('#tabTasks');},
     room:function(){panel('#tabRoom');},
     chat:function(){panel('#tabChat');},
-    settings:function(){var d=$('#settingsDialog'); if(d&&d.open)return; var o=$('#settingsOpen'); if(o)o.click();}
+    settings:function(){var d=$('#settingsDialog'); if(d&&d.open)return; var o=$('#settingsOpen'); if(o)o.click();},
+    admin:function(){closeSettings(); var d=$('#adminDialog'); if(!d||d.open)return; if(window.__renderAdmin)window.__renderAdmin(); d.showModal();}
   };
-  nav.addEventListener('click',function(e){var b=e.target.closest('[data-nav]'); if(!b)return; var k=b.dataset.nav; var prev=last; mark(k); act[k](); if(k==='settings')nav.dataset.prev=prev;});
+  nav.addEventListener('click',function(e){var b=e.target.closest('[data-nav]'); if(!b)return; var k=b.dataset.nav; var prev=last; mark(k); act[k](); if(k==='settings'||k==='admin')nav.dataset.prev=prev;});
   // diğer yollardan açılan bölümleri menüde işaretle
   [['#tabChat','chat'],['#tabTasks','tasks'],['#tabRoom','room']].forEach(function(x){var b=$(x[0]); if(b)b.addEventListener('click',function(){if(last!=='settings')mark(x[1]);});});
   var dc=$('#drawerClose'); if(dc)dc.addEventListener('click',function(){mark(focusMode()?'focus':'home');});
+  var ad=$('#adminDialog'); function adminBack(){mark(nav.dataset.prev&&nav.dataset.prev!=='admin'&&nav.dataset.prev!=='settings'?nav.dataset.prev:(focusMode()?'focus':'home'));}
+  if(ad){$('#adminClose').addEventListener('click',function(){ad.close();adminBack();}); ad.addEventListener('close',function(){mark(nav.dataset.prev&&nav.dataset.prev!=='admin'&&nav.dataset.prev!=='settings'?nav.dataset.prev:(focusMode()?'focus':'home'));});}
   var sd=$('#settingsDialog'); if(sd)sd.addEventListener('close',function(){mark(nav.dataset.prev&&nav.dataset.prev!=='settings'?nav.dataset.prev:(focusMode()?'focus':'home'));});
   new MutationObserver(function(){ if(focusMode()&&last==='home')mark('focus'); if(!focusMode()&&last==='focus')mark('home'); }).observe(document.body,{attributes:true,attributeFilter:['class']});
   new MutationObserver(lang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
