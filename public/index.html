@@ -3366,6 +3366,15 @@ window.__gateTitle=function(state){
     Object.keys(V.pres).forEach(function(k){if(!V.peers[k])connect(k,V.pres[k].sid);});
     V.render();
   }
+  // Görüntü üst sınırı: TURN kotasını korur (küçük kutucuklar için yeterli)
+  function capVideo(pc){
+    pc.getSenders().forEach(function(s){
+      if(!s.track||s.track.kind!=='video'||!s.getParameters)return;
+      var q=s.getParameters(); if(!q.encodings||!q.encodings.length)q.encodings=[{}];
+      q.encodings.forEach(function(e){e.maxBitrate=250000; e.maxFramerate=15;});
+      s.setParameters(q).catch(function(){});
+    });
+  }
   function connect(uid,psid){
     var me=R.me, A=me<uid?me:uid, B=me<uid?uid:me, sA=A===me?V.sid:psid, sB=B===me?V.sid:psid;
     var id=A+'__'+B+'__'+sA+'__'+sB, caller=(me===A), ref=R.db.doc('calls/'+id);
@@ -3375,7 +3384,7 @@ window.__gateTitle=function(state){
     V.peers[uid]=p;
     V.stream.getTracks().forEach(function(t){pc.addTrack(t,V.stream);});
     pc.ontrack=function(e){p.ms=e.streams[0]; p.state='ok'; V.render();};
-    pc.onconnectionstatechange=function(){var s=pc.connectionState; if(s==='connected')p.state='ok'; else if(s==='failed')p.state='fail'; V.render();};
+    pc.onconnectionstatechange=function(){var s=pc.connectionState; if(s==='connected'){p.state='ok'; capVideo(pc);} else if(s==='failed')p.state='fail'; V.render();};
     var mine=caller?'ca':'cb', theirs=caller?'cb':'ca';
     pc.onicecandidate=function(e){ if(e.candidate){var o={}; o[mine]=FV.arrayUnion(JSON.stringify(e.candidate.toJSON?e.candidate.toJSON():e.candidate)); ref.set(o,{merge:true}).catch(function(){});} };
     function addCands(v){ if(!p.remoteSet)return; var c=v[theirs]||[]; for(var i=p.ci;i<c.length;i++){try{pc.addIceCandidate(JSON.parse(c[i])).catch(function(){});}catch(e){}} p.ci=c.length; }
