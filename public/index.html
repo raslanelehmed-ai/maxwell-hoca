@@ -1303,6 +1303,7 @@ window.__gateTitle=function(state){
     if(!test)store.interval=iv; store.roomDuration=duration; roomFinished=false;
     store.active={start:t,intent:intent,intents:[intent],intervalMin:iv,nextAt:t+iv*60000,pausedAt:null,pausedTotal:0,checkins:[],awaiting:false,lastBeep:0,chat:[],roomLimitMs:duration*60000};
     save(); show();
+    if(window.__rtcSync)window.__rtcSync();
     if(mode()==='oda'&&!test){var wn=$('#waNudge'); if(wn){wn.hidden=false; renderWa();} if(window.__roomNotify)window.__roomNotify();}
     if(mode()==='oda'&&resumeRoomCamera){resumeRoomCamera=false; V.toggle();}
     maxAI('intro','',tx(T('intro_h',{ad:ad(),goal:intent,iv:fmtIv(iv)}),T('intro_s',{ad:ad(),goal:intent,iv:fmtIv(iv)})));
@@ -1338,7 +1339,7 @@ window.__gateTitle=function(state){
     roomFinished=expired;
     resumeRoomCamera=expired&&V.on;
     store.active=null; typingCount=0;
-    leavePrivateVoice(); stopCamera(); save(); statsPush(false);
+    leavePrivateVoice(); stopCamera(); if(window.__rtcSync)window.__rtcSync(); save(); statsPush(false);
     addMsg('max',T('end_msg',{t:fmtMin(elN),n:a.checkins.length}));
     closePip(); show();
   }
@@ -3278,7 +3279,9 @@ window.__gateTitle=function(state){
   };
   setInterval(function(){if(window.__loadTurn)window.__loadTurn();},12*3600*1000);
   var V={asked:{},noMic:false,on:false,stream:null,sid:Math.random().toString(36).slice(2,10),peers:{},pres:{},micOn:false,hb:null,listening:false};
-  function inCall(){return V.on&&!!store.active&&mode()==='oda'&&!!R.db&&!!R.me;}
+  function inCall(){return !!store.active&&mode()==='oda'&&!!R.db&&!!R.me;}
+  function hasCam(k){return !!(V.pres[k]&&V.pres[k].cam!==false);}
+  window.__rtcSync=function(){publish();reconcile();};
   function myMail(){try{var u=window.firebase&&firebase.auth().currentUser;return ((u&&u.email)||'').toLowerCase();}catch(e){return '';}}
   function emailMember(mail){return !!mail&&typeof G!=='undefined'&&(G.emails||[]).indexOf(mail)>=0;}
   function isRoomMember(uid){
@@ -3296,7 +3299,8 @@ window.__gateTitle=function(state){
     V.on=false; if(V.stream)V.stream.getTracks().forEach(function(t){t.stop();});
     V.stream=null; V.micOn=false; V.noMic=false; micLabel();
     Object.keys(V.peers).forEach(function(k){closePeer(V.peers[k]);});
-    publish(); V.render(); camLabel();
+    V.sid=Math.random().toString(36).slice(2,10);
+    publish(); reconcile(); camLabel();
   }
   function cameraError(error){
     switch(error&&error.name){
@@ -3327,6 +3331,7 @@ window.__gateTitle=function(state){
         if(roomRemaining(session,now())===0){
           s.getTracks().forEach(function(t){t.stop();}); tick(); return;
         }
+        Object.keys(V.peers).forEach(function(k){closePeer(V.peers[k]);});
         V.sid=Math.random().toString(36).slice(2,10);
         V.stream=s; s.getAudioTracks().forEach(function(t){t.enabled=false;}); V.on=true; V.micOn=false;
         V.noMic=!s.getAudioTracks().length; if(V.noMic)$('#rMsg').textContent=T('mic_err');
@@ -3348,22 +3353,24 @@ window.__gateTitle=function(state){
   }
   function publish(){
     if(!R.db||!R.me)return;
-    R.db.doc('rtc/'+R.me).set(inCall()?{sid:V.sid,on:true,mic:!!(V.micOn&&canSpeak()),at:Date.now()}:{on:false,at:Date.now()}).catch(function(){});
+    R.db.doc('rtc/'+R.me).set(inCall()?{sid:V.sid,on:true,cam:!!V.on,mic:!!(V.micOn&&canSpeak()),at:Date.now()}:{on:false,at:Date.now()}).catch(function(){});
   }
   function startRtc(){
     if(V.listening||!R.db)return; V.listening=true;
+    publish();
     R.db.collection('rtc').onSnapshot(function(snap){
       V.pres={}; (snap.docs||[]).forEach(function(d){var v=d.data()||{}; if(d.id!==R.me&&v.on&&v.sid&&Date.now()-(v.at||0)<75000)V.pres[d.id]=v;});
       reconcile();
     },function(){});
     setInterval(function(){ if(inCall())publish(); Object.keys(V.pres).forEach(function(k){if(Date.now()-(V.pres[k].at||0)>75000)delete V.pres[k];}); reconcile(); },25000);
-    window.addEventListener('beforeunload',function(){try{if(V.on)R.db.doc('rtc/'+R.me).set({on:false,at:Date.now()});}catch(e){}});
+    window.addEventListener('beforeunload',function(){try{if(inCall())R.db.doc('rtc/'+R.me).set({on:false,at:Date.now()});}catch(e){}});
   }
   window.__modeChanged=function(){if(mode()!=='oda')leavePrivateVoice();publish();reconcile();V.render();};
   function reconcile(){
     if(!inCall()){Object.keys(V.peers).forEach(function(k){closePeer(V.peers[k]);});V.render();return;}
-    Object.keys(V.peers).forEach(function(k){var p=V.peers[k]; if(!V.pres[k]||V.pres[k].sid!==p.sid)closePeer(p);});
-    Object.keys(V.pres).forEach(function(k){if(!V.peers[k])connect(k,V.pres[k].sid);});
+    // Bağlantı: iki taraftan en az birinin kamerası açıksa (kamerası kapalı olan izleyici olur)
+    Object.keys(V.peers).forEach(function(k){var p=V.peers[k]; if(!V.pres[k]||V.pres[k].sid!==p.sid||(!V.on&&!hasCam(k)))closePeer(p);});
+    Object.keys(V.pres).forEach(function(k){if(!V.peers[k]&&(V.on||hasCam(k)))connect(k,V.pres[k].sid);});
     V.render();
   }
   // Görüntü üst sınırı: TURN kotasını korur (küçük kutucuklar için yeterli)
@@ -3382,7 +3389,8 @@ window.__gateTitle=function(state){
     var pc=new RTCPeerConnection(ICE);
     var p={uid:uid,sid:psid,pc:pc,id:id,caller:caller,ref:ref,remoteSet:false,started:false,ci:0,ms:null,state:'wait',el:null};
     V.peers[uid]=p;
-    V.stream.getTracks().forEach(function(t){pc.addTrack(t,V.stream);});
+    if(V.stream)V.stream.getTracks().forEach(function(t){pc.addTrack(t,V.stream);});
+    else if(caller){pc.addTransceiver('video',{direction:'recvonly'});pc.addTransceiver('audio',{direction:'recvonly'});}
     pc.ontrack=function(e){p.ms=e.streams[0]; p.state='ok'; V.render();};
     pc.onconnectionstatechange=function(){var s=pc.connectionState; if(s==='connected'){p.state='ok'; capVideo(pc);} else if(s==='failed')p.state='fail'; V.render();};
     var mine=caller?'ca':'cb', theirs=caller?'cb':'ca';
@@ -3423,6 +3431,7 @@ window.__gateTitle=function(state){
 
     }
     Object.keys(V.peers).forEach(function(k){
+      if(!hasCam(k))return; // kamerası kapalı olan sadece izliyor: kutusu yok
       var p=V.peers[k], nm=((pCache[k]&&pCache[k].name)||'').split(' ')[0]||'…';
       var t=tile(p.ms,nm,false,p);
       if(!(pCache[k]&&pCache[k].name)&&R.user&&!V.asked[k]){V.asked[k]=1;R.user.profiles([k]).then(function(ps){Object.keys(ps||{}).forEach(function(id){pCache[id]=ps[id];});V.render();}).catch(function(){});}
