@@ -1353,8 +1353,7 @@ window.__gateTitle=function(state){
     var name=(window.__gUserName||'').trim()||T('wa_someone');
     var min=Math.round((a.roomLimitMs||0)/60000);
     var url=location.origin+location.pathname;
-    var goal=(a.intents&&a.intents.length?a.intents[a.intents.length-1]:a.intent)||'';
-    var msg=goal?T('wa_msg_goal',{name:name,goal:goal.slice(0,120),min:min,url:url}):T('wa_msg',{name:name,min:min,url:url});
+    var msg=T('wa_msg',{name:name,min:min,url:url});
     return 'https://wa.me/?text='+encodeURIComponent(msg);
   }
   function renderWa(){
@@ -2110,7 +2109,7 @@ window.__gateTitle=function(state){
     var m=myState(), key=m.state+'|'+m.intent;
     if(!force && key===R.lastSent) return;
     R.lastSent=key;
-    R.db.doc('status/'+R.me).set({state:m.state,intent:m.intent,elapsed:m.elapsed,updatedAt:Date.now()}).catch(function(e){$('#roomErr').textContent='Durum gönderilemedi: '+(e&&e.message||e);});
+    R.db.doc('status/'+R.me).set({state:m.state,elapsed:m.elapsed,updatedAt:Date.now()}).catch(function(e){$('#roomErr').textContent='Durum gönderilemedi: '+(e&&e.message||e);});
   }
   window.__roomSync=function(){roomSync(false);};
   var ST={calisiyor:['çalışıyor','w'],mola:['molada','p'],soru:['soruya cevap bekliyor','q'],bosta:['boşta','i'],kapali:['yalnız modda','i']};
@@ -2151,7 +2150,7 @@ window.__gateTitle=function(state){
       var tx=document.createElement('div'); tx.style.minWidth='0';
       var b=document.createElement('b'); b.textContent=nm+(id===R.me?' (sen)':'');
       var sub=document.createElement('div'); sub.className='mut small';
-      sub.textContent=((key==='calisiyor'||key==='mola'||key==='soru')?(fmt(el)+(st.intent?' · '+st.intent:'')+' · '):'')+hrsLine(id);
+      sub.textContent=((key==='calisiyor'||key==='mola'||key==='soru')?(fmt(el)+' · '):'')+hrsLine(id);
       tx.appendChild(b); tx.appendChild(sub);
       var sp=document.createElement('span'); sp.className='st '+lab[1]; sp.textContent=stLabel(key);
       row.appendChild(av); row.appendChild(tx); row.appendChild(sp);
