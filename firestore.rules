@@ -42,6 +42,14 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['joined'])
         && request.resource.data.joined == true;
     }
+    // Bildirim cihazları: herkes sadece kendi cihaz anahtarlarını görür/yazar. Gönderimi sunucu yapar.
+    match /pushTokens/{uid} {
+      allow get, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if isMember() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tokens', 'lang', 'updatedAt'])
+        && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 5
+        && (!('lang' in request.resource.data) || request.resource.data.lang in ['tr', 'en', 'ar']);
+    }
     // Çalışma durumu: sadece onaylılar görür, herkes sadece kendisininkini yazar
     match /status/{uid} {
       allow read: if isMember();
