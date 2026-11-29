@@ -4,6 +4,7 @@
 //  POST /subscribe   → bu cihazı bildirimlere kaydet   (body: {subscription, lang})
 //  POST /unsubscribe → bu cihazın kaydını sil         (body: {endpoint})
 //  POST /notify      → "çalışmaya başladım" bildirimi gönder (diğer üyelere)
+//  POST /test        → kişinin kendi cihazlarına deneme bildirimi
 // Her istekte Firebase kimlik belirteci (Authorization: Bearer <idToken>) doğrulanır;
 // üyelik, Firestore kuralları üzerinden (room/members okunabiliyor mu) kontrol edilir.
 // Gerekli bağlamalar: KV (KV namespace), TURN_KEY_ID, TURN_KEY_API_TOKEN (gizli).
@@ -115,6 +116,7 @@ async function sendPush(sub, data, v) {
 
 // ---------- uç noktalar ----------
 async function turn(req, env) {
+  if (!env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN) return json(req, { error: 'turn-not-configured' }, 503);
   const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.TURN_KEY_ID}/credentials/generate-ice-servers`, {
     method: 'POST', headers: { Authorization: `Bearer ${env.TURN_KEY_API_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ttl: 86400 }),
   });
@@ -140,6 +142,22 @@ async function unsubscribe(req, env, u) {
   const rec = await env.KV.get(`sub:${u.uid}`, 'json');
   if (rec) { rec.subs = rec.subs.filter((x) => x.endpoint !== b.endpoint); await env.KV.put(`sub:${u.uid}`, JSON.stringify(rec)); }
   return json(req, { ok: true });
+}
+async function testPush(req, env, u) {
+  if (await env.KV.get(`test:${u.uid}`)) return json(req, { ok: true, skipped: 'recent' });
+  await env.KV.put(`test:${u.uid}`, '1', { expirationTtl: 60 });
+  const rec = await env.KV.get(`sub:${u.uid}`, 'json');
+  if (!rec || !rec.subs.length) return json(req, { ok: false, error: 'no-device' }, 404);
+  const v = await vapidKeys(env);
+  const T = { tr: ['🔔 Bildirimler çalışıyor', 'Biri odada çalışmaya başlayınca böyle haber vereceğim.'], en: ['🔔 Notifications work', 'This is how you will hear when someone starts studying.'], ar: ['🔔 الإشعارات تعمل', 'هكذا ستعرف عندما يبدأ أحدهم الدراسة.'] }[rec.lang] || [];
+  let sent = 0; const keep = [];
+  for (const s of rec.subs) {
+    let st = 0; try { st = await sendPush(s, { title: T[0], body: T[1], url: SITE, tag: 'deneme' }, v); } catch (e) { st = 0; }
+    if (st !== 404 && st !== 410) keep.push(s);
+    if (st >= 200 && st < 300) sent++;
+  }
+  if (keep.length !== rec.subs.length) { rec.subs = keep; await env.KV.put(`sub:${u.uid}`, JSON.stringify(rec)); }
+  return json(req, { ok: sent > 0, sent });
 }
 async function notify(req, env, u) {
   if (await env.KV.get(`last:${u.uid}`)) return json(req, { ok: true, skipped: 'recent' });
@@ -182,6 +200,7 @@ export default {
     if (url.pathname === '/subscribe' && req.method === 'POST') return subscribe(req, env, u);
     if (url.pathname === '/unsubscribe' && req.method === 'POST') return unsubscribe(req, env, u);
     if (url.pathname === '/notify' && req.method === 'POST') return notify(req, env, u);
+    if (url.pathname === '/test' && req.method === 'POST') return testPush(req, env, u);
     return json(req, { error: 'not found' }, 404);
   },
 };

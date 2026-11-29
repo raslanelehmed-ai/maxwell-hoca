@@ -49,3 +49,7 @@ pushed.length=0; r=await call('/notify',{method:'POST',token:tB}); ok('throttled
 members.ids=members.ids.filter(x=>x!=='ali'); pushed.length=0; r=await call('/notify',{method:'POST',token:tO});
 ok('removed member no longer notified', !pushed.some(p=>p.url.endsWith('/ali')) && pushed.some(p=>p.url.endsWith('/berkay')), pushed.map(p=>p.url));
 r=await call('/unsubscribe',{method:'POST',token:tB,body:{endpoint:'https://push.example/berkay'}}); ok('unsubscribe', JSON.parse(store.get('sub:berkay')).subs.length===0);
+pushed.length=0; r=await call('/test',{method:'POST',token:tO}); ok('test push goes only to own devices', r.j.ok && pushed.length===1 && pushed[0].url.endsWith('/owner'), pushed.map(p=>p.url));
+pushed.length=0; r=await call('/test',{method:'POST',token:tO}); ok('test push limited 1/min', r.j.skipped==='recent' && pushed.length===0);
+r=await call('/turn',{token:tO}); 
+const envNo={...env}; delete envNo.TURN_KEY_ID; const rr=await W.fetch(new Request('https://w.dev/turn',{headers:{Origin:O,Authorization:'Bearer '+tO}}),envNo); ok('missing TURN key -> 503 clear error', rr.status===503);
