@@ -2573,9 +2573,23 @@ window.__gateTitle=function(state){
     localStorage.removeItem('pushOn'); PUSH.busy=false; st.textContent=T('push_offmsg'); renderPush();
   }
   $('#pushToggle').addEventListener('click',function(){ if(localStorage.getItem('pushOn')==='1'&&Notification.permission==='granted')pushDisable(); else pushEnable(); });
-  $('#pushTest').addEventListener('click',function(){
-    var st=$('#pushStatus'); st.textContent=T('push_test_sending');
-    apiCall('/test',{}).then(function(d){st.textContent=d&&d.ok?T('push_test_ok'):(d&&d.skipped?T('push_test_wait'):T('push_test_fail'));}).catch(function(e){st.textContent=T('push_err')+((e&&e.message)||e);});
+  $('#pushTest').addEventListener('click',async function(){
+    var st=$('#pushStatus'); var L=[]; function say(x){L.push(x); st.textContent=L.join(' · ');}
+    say(T('push_test_sending'));
+    try{
+      say('izin: '+Notification.permission);
+      var reg=await navigator.serviceWorker.getRegistration();
+      var sub=reg&&await reg.pushManager.getSubscription();
+      say('kayıt: '+(sub?'var':'YOK'));
+      if(!sub){ await pushSubscribe(); say('yeniden kaydedildi'); }
+      else { await apiCall('/subscribe',{subscription:sub.toJSON(),lang:pushLang()}); }
+      var u=firebase.auth().currentUser, tk=await u.getIdToken();
+      var r=await fetch(apiBase()+'/test',{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:'{}'});
+      var d={}; try{d=await r.json();}catch(e){}
+      if(r.ok&&d.ok) say(T('push_test_ok'));
+      else if(d.skipped) say(T('push_test_wait'));
+      else say(T('push_test_fail')+' [sunucu '+r.status+' '+JSON.stringify(d)+']');
+    }catch(e){ say(T('push_err')+((e&&e.message)||e)); }
   });
   function pushRefresh(){
     if(localStorage.getItem('pushOn')!=='1'||!pushSupported()||Notification.permission!=='granted'||!apiBase()||!R.me)return;
