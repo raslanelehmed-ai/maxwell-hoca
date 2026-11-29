@@ -491,6 +491,9 @@
   .wa-share{border:1px solid rgba(37,211,102,.6);color:var(--text);background:transparent;padding:12px 14px;font-weight:500}
   .wa-share:hover{background:rgba(37,211,102,.12)}
   .wa-share[hidden]{display:none}
+
+  #waToast{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#16213A;color:#F6F3EC;border:1px solid #25d366;font-size:14px;line-height:1.45}
+  #waToast[hidden]{display:none}
 </style>
 <script>
 /* ==== SİTE AYARLARI (Firebase konsolundan kopyalanan değerler) ==== */
@@ -1068,6 +1071,7 @@ window.__gateTitle=function(state){
             <a id="waNudgeBtn" class="wa-btn" href="#" target="_blank" rel="noopener">📣 WhatsApp grubuna haber ver</a>
             <button type="button" id="waNudgeClose" class="wa-x" aria-label="Kapat">×</button>
           </div>
+          <div id="waToast" role="status" aria-live="polite" hidden></div>
           <div class="actions">
             <button id="pauseBtn">Duraklat</button>
             <button id="pipBtn">Küçük pencere</button>
@@ -1348,6 +1352,31 @@ window.__gateTitle=function(state){
   }
 
   /* ---- çalışma ekranı ---- */
+  function waText(){
+    var a=store.active; if(!a)return '';
+    var name=(window.__gUserName||'').trim()||T('wa_someone');
+    return T('wa_msg',{name:name,min:Math.round((a.roomLimitMs||0)/60000),url:location.origin+location.pathname});
+  }
+  function copyText(s){
+    if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(s).then(function(){return true;},function(){return legacy();});
+    return Promise.resolve(legacy());
+    function legacy(){try{var ta=document.createElement('textarea');ta.value=s;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}}
+  }
+  function waToast(msg){
+    var el=$('#waToast'); if(!el)return; el.textContent=msg; el.hidden=false;
+    clearTimeout(waToast.t); waToast.t=setTimeout(function(){el.hidden=true;},12000);
+  }
+  function waShare(ev){
+    var g=window.__waGroupUrl||'';
+    if(!g){this.href=waLink();return;}            // grup linki yoksa: WhatsApp'ın seçme ekranı
+    ev.preventDefault();
+    var w=window.open(g,'_blank');                // önce aç (açılır pencere engeline takılmasın)
+    if(w){try{w.opener=null;}catch(e){}}
+    copyText(waText()).then(function(ok){
+      waToast(ok?T('wa_copied'):T('wa_copy_fail'));
+    });
+    if(!w)location.href=g;
+  }
   function waLink(){
     var a=store.active; if(!a)return '#';
     var name=(window.__gUserName||'').trim()||T('wa_someone');
@@ -2054,8 +2083,8 @@ window.__gateTitle=function(state){
   /* ---- olaylar ---- */
   $('#startBtn').addEventListener('click',function(){startSession();});
   $('#waNudgeClose').addEventListener('click',function(){$('#waNudge').hidden=true;});
-  $('#waNudgeBtn').addEventListener('click',function(){this.href=waLink(); setTimeout(function(){$('#waNudge').hidden=true;},400);});
-  $('#waShareBtn').addEventListener('click',function(){this.href=waLink();});
+  $('#waNudgeBtn').addEventListener('click',function(ev){waShare.call(this,ev); setTimeout(function(){$('#waNudge').hidden=true;},400);});
+  $('#waShareBtn').addEventListener('click',waShare);
   $('#blockNote').addEventListener('input',function(){
     if(store.active){store.active.note=this.value.trim().slice(0,300);save();}
   });
@@ -2243,10 +2272,10 @@ window.__gateTitle=function(state){
     }
     var stopConfig=config.onSnapshot(function(doc){
       if(!active) return;
-      url=whatsappInviteUrl((doc.data()||{}).url);
+      url=whatsappInviteUrl((doc.data()||{}).url); window.__waGroupUrl=url;
       if(owner && document.activeElement!==input) input.value=url;
       render();
-    },function(){url='';render();});
+    },function(){url='';window.__waGroupUrl='';render();});
     var stopConfirmation=owner?null:confirmation.onSnapshot(function(doc){
       if(!active || doc.metadata.hasPendingWrites) return;
       confirmed=doc.exists;
@@ -2599,7 +2628,7 @@ window.__gateTitle=function(state){
     onb_title:'Hocanı seç',onb_sub:'Çalışırken seninle masada oturacak karakteri seç ve ona bir isim ver.',lk_prof:'Profesör',lk_lady:'Bilim kadını',lk_young:'Genç mühendis',lk_robot:'Robot',
     onb_cname:'Karakterin adı',onb_myname:'Sana nasıl hitap etsin?',onb_key:'Gemini API anahtarın',onb_keyhelp:'Hocanın yapay zekâsı senin anahtarınla çalışır. Anahtar sadece bu tarayıcıda kalır, kimseyle paylaşılmaz. Ücretsiz anahtar almak için:',
     onb_getkey:'Google AI Studio\'da anahtar oluştur',onb_save:'Kaydet ve başla',onb_skip:'Anahtarsız devam et (hazır cevaplar)',onb_needname:'Karakterine bir isim ver.',char_btn:'🎓 Hocam',
-    f_task:'Şimdi yapılan görev',f_next:'Sıradaki görevlerin',f_people:'Kişiler',f_chat:'💬 Sohbet',me:'Ben',mic_on:'🎙 Mikrofonu aç',mic_off:'🔇 Mikrofonu kapat',mic_no:'🔇 Konuşma izni yok',mic_none:'🔇 Mikrofon yok',mic_err:'Mikrofona erişilemedi, kamera sessiz açıldı. Tarayıcıda bu siteye mikrofon izni ver, Windows Ayarlar > Gizlilik > Mikrofon\'u kontrol et ve kamerayı kapatıp tekrar aç.',tap_sound:'🔊 Sesi aç',wa_share:'📣 Gruba haber ver',wa_nudge_btn:'📣 WhatsApp grubuna haber ver',wa_nudge:'Arkadaşların bilsin, gelip seninle çalışsın.',wa_msg_goal:'📚 {name} şu an Maxwell Hoca çalışma odasında çalışıyor: “{goal}” ({min} dk).\nBirlikte çalışmak isteyen gelsin 👉 {url}',wa_msg:'📚 {name} şu an Maxwell Hoca çalışma odasında çalışıyor ({min} dk).\nBirlikte çalışmak isteyen gelsin 👉 {url}',wa_someone:'Biri',mic_btn_on:'🎙 Mikrofon',mic_btn_off:'🔇 Mikrofonu kapat',
+    f_task:'Şimdi yapılan görev',f_next:'Sıradaki görevlerin',f_people:'Kişiler',f_chat:'💬 Sohbet',me:'Ben',mic_on:'🎙 Mikrofonu aç',mic_off:'🔇 Mikrofonu kapat',mic_no:'🔇 Konuşma izni yok',mic_none:'🔇 Mikrofon yok',mic_err:'Mikrofona erişilemedi, kamera sessiz açıldı. Tarayıcıda bu siteye mikrofon izni ver, Windows Ayarlar > Gizlilik > Mikrofon\'u kontrol et ve kamerayı kapatıp tekrar aç.',tap_sound:'🔊 Sesi aç',wa_share:'📣 Gruba haber ver',wa_nudge_btn:'📣 WhatsApp grubuna haber ver',wa_nudge:'Arkadaşların bilsin, gelip seninle çalışsın.',wa_msg_goal:'📚 {name} şu an Maxwell Hoca çalışma odasında çalışıyor: “{goal}” ({min} dk).\nBirlikte çalışmak isteyen gelsin 👉 {url}',wa_msg:'📚 {name} şu an Maxwell Hoca çalışma odasında çalışıyor ({min} dk).\nBirlikte çalışmak isteyen gelsin 👉 {url}',wa_someone:'Biri',wa_copied:'✓ Mesaj kopyalandı. WhatsApp grubu açılınca mesaj kutusuna yapıştır (bilgisayarda Ctrl+V, telefonda basılı tut › Yapıştır) ve gönder.',wa_copy_fail:'Grup açıldı. Mesaj kopyalanamadı; kısaca "Odadayım, gelin" yazabilirsin.',mic_btn_on:'🎙 Mikrofon',mic_btn_off:'🔇 Mikrofonu kapat',
     mic_allow:'🎙 Konuşma izni ver',mic_revoke:'🔇 Sustur',mute_all:'Herkesi sustur',cam_hint:'Kameranı açınca odadakiler seni görür.',cam_solo:'Yalnız moddasın: kameranı sadece sen görürsün.',vid_fail:'bağlantı kurulamadı',vid_wait:'bağlanıyor…',lang_name:'Türkçe',close:'Kapat'},
    en:{wa_invite_title:"WhatsApp study community",wa_invite_help:"Select “I joined” after joining the community.",wa_join:"Join the WhatsApp community",wa_confirm:"I joined",wa_error:"Could not save. Try again.",g_intro:'Write your goal, study quietly with Maxwell Hoca, and share your progress when time is up.',plan_h:'Study plan',snd_h:'Sound and alert test',
     snd_hint:'When time is up a sound plays and an alert appears on screen and in the tab title. The visual alert works with sound off too. The page can stay in a background tab.',
@@ -2707,7 +2736,7 @@ window.__gateTitle=function(state){
     onb_title:'Choose your teacher',onb_sub:'Pick the character who will sit at the desk with you while you study, and give them a name.',lk_prof:'Professor',lk_lady:'Scientist',lk_young:'Young engineer',lk_robot:'Robot',
     onb_cname:'Character name',onb_myname:'What should they call you?',onb_key:'Your Gemini API key',onb_keyhelp:'Your teacher\'s AI runs on your own key. It stays only in this browser and is never shared. Get a free key:',
     onb_getkey:'Create a key in Google AI Studio',onb_save:'Save and start',onb_skip:'Continue without a key (canned replies)',onb_needname:'Give your character a name.',char_btn:'🎓 My teacher',
-    f_task:'Current task',f_next:'Your next tasks',f_people:'People',f_chat:'💬 Chat',me:'Me',mic_on:'🎙 Unmute',mic_off:'🔇 Mute',mic_no:'🔇 No permission to speak',mic_none:'🔇 No microphone',mic_err:'Could not access the microphone, so the camera started muted. Allow microphone access for this site in the browser and in Windows Settings > Privacy > Microphone, then turn the camera off and on again.',tap_sound:'🔊 Turn on sound',wa_share:'📣 Tell the group',wa_nudge_btn:'📣 Tell the WhatsApp group',wa_nudge:'Let your friends know so they can come and study with you.',wa_msg_goal:'📚 {name} is studying in the Maxwell Hoca study room now: “{goal}” ({min} min).\nWant to study together? Join here 👉 {url}',wa_msg:'📚 {name} is studying in the Maxwell Hoca study room now ({min} min).\nWant to study together? Join here 👉 {url}',wa_someone:'Someone',mic_btn_on:'🎙 Microphone',mic_btn_off:'🔇 Mute',
+    f_task:'Current task',f_next:'Your next tasks',f_people:'People',f_chat:'💬 Chat',me:'Me',mic_on:'🎙 Unmute',mic_off:'🔇 Mute',mic_no:'🔇 No permission to speak',mic_none:'🔇 No microphone',mic_err:'Could not access the microphone, so the camera started muted. Allow microphone access for this site in the browser and in Windows Settings > Privacy > Microphone, then turn the camera off and on again.',tap_sound:'🔊 Turn on sound',wa_share:'📣 Tell the group',wa_nudge_btn:'📣 Tell the WhatsApp group',wa_nudge:'Let your friends know so they can come and study with you.',wa_msg_goal:'📚 {name} is studying in the Maxwell Hoca study room now: “{goal}” ({min} min).\nWant to study together? Join here 👉 {url}',wa_msg:'📚 {name} is studying in the Maxwell Hoca study room now ({min} min).\nWant to study together? Join here 👉 {url}',wa_someone:'Someone',wa_copied:'✓ Message copied. When the WhatsApp group opens, paste it into the message box (Ctrl+V on a computer, long-press › Paste on a phone) and send.',wa_copy_fail:'The group is open. The message could not be copied; you can just write "I am in the room, join me".',mic_btn_on:'🎙 Microphone',mic_btn_off:'🔇 Mute',
     mic_allow:'🎙 Allow to speak',mic_revoke:'🔇 Mute them',mute_all:'Mute everyone',cam_hint:'Turn on your camera so the room can see you.',cam_solo:'Solo mode: only you see your camera.',vid_fail:'could not connect',vid_wait:'connecting…',lang_name:'English',close:'Close'},
    ar:{wa_invite_title:"مجتمع الدراسة على واتساب",wa_invite_help:"اضغط على «انضممت» بعد الانضمام إلى المجتمع.",wa_join:"انضم إلى مجتمع واتساب",wa_confirm:"انضممت",wa_error:"تعذّر الحفظ. حاول مرة أخرى.",g_intro:'اكتب هدفك، وادرس بهدوء مع Maxwell Hoca، وشارك تقدّمك عندما ينتهي الوقت.',plan_h:'خطة الدراسة',snd_h:'اختبار الصوت والتنبيه',
     snd_hint:'عند انتهاء الوقت يُصدر صوت ويظهر تنبيه على الشاشة وفي عنوان التبويب. التنبيه المرئي يعمل والصوت مغلق أيضاً. يمكن أن تبقى الصفحة في تبويب خلفي.',
@@ -2815,7 +2844,7 @@ window.__gateTitle=function(state){
     onb_title:'اختر أستاذك',onb_sub:'اختر الشخصية التي ستجلس معك على المكتب أثناء الدراسة وأعطها اسماً.',lk_prof:'البروفيسور',lk_lady:'العالِمة',lk_young:'المهندس الشاب',lk_robot:'روبوت',
     onb_cname:'اسم الشخصية',onb_myname:'بماذا يناديك؟',onb_key:'مفتاح Gemini API الخاص بك',onb_keyhelp:'يعمل ذكاء أستاذك بمفتاحك الخاص. يبقى في هذا المتصفح فقط ولا يُشارك مع أحد. احصل على مفتاح مجاني:',
     onb_getkey:'أنشئ مفتاحاً في Google AI Studio',onb_save:'احفظ وابدأ',onb_skip:'تابع بدون مفتاح (ردود جاهزة)',onb_needname:'أعطِ شخصيتك اسماً.',char_btn:'🎓 أستاذي',
-    f_task:'المهمة الحالية',f_next:'مهامك التالية',f_people:'الأشخاص',f_chat:'💬 المحادثة',me:'أنا',mic_on:'🎙 تشغيل الميكروفون',mic_off:'🔇 كتم الميكروفون',mic_no:'🔇 لا إذن بالتحدث',mic_none:'🔇 لا يوجد ميكروفون',mic_err:'تعذّر الوصول إلى الميكروفون فبدأت الكاميرا بدون صوت. اسمح للموقع باستخدام الميكروفون في المتصفح وفي إعدادات ويندوز > الخصوصية > الميكروفون، ثم أطفئ الكاميرا وشغّلها مجدداً.',tap_sound:'🔊 تشغيل الصوت',wa_share:'📣 أخبر المجموعة',wa_nudge_btn:'📣 أخبر مجموعة واتساب',wa_nudge:'أخبر أصدقاءك ليأتوا ويدرسوا معك.',wa_msg_goal:'📚 {name} يدرس الآن في غرفة الدراسة "الأستاذ ماكسويل": “{goal}” ({min} دقيقة).\nمن يريد الدراسة معاً فليأتِ 👉 {url}',wa_msg:'📚 {name} يدرس الآن في غرفة الدراسة "الأستاذ ماكسويل" ({min} دقيقة).\nمن يريد الدراسة معاً فليأتِ 👉 {url}',wa_someone:'أحدهم',mic_btn_on:'🎙 الميكروفون',mic_btn_off:'🔇 كتم',
+    f_task:'المهمة الحالية',f_next:'مهامك التالية',f_people:'الأشخاص',f_chat:'💬 المحادثة',me:'أنا',mic_on:'🎙 تشغيل الميكروفون',mic_off:'🔇 كتم الميكروفون',mic_no:'🔇 لا إذن بالتحدث',mic_none:'🔇 لا يوجد ميكروفون',mic_err:'تعذّر الوصول إلى الميكروفون فبدأت الكاميرا بدون صوت. اسمح للموقع باستخدام الميكروفون في المتصفح وفي إعدادات ويندوز > الخصوصية > الميكروفون، ثم أطفئ الكاميرا وشغّلها مجدداً.',tap_sound:'🔊 تشغيل الصوت',wa_share:'📣 أخبر المجموعة',wa_nudge_btn:'📣 أخبر مجموعة واتساب',wa_nudge:'أخبر أصدقاءك ليأتوا ويدرسوا معك.',wa_msg_goal:'📚 {name} يدرس الآن في غرفة الدراسة "الأستاذ ماكسويل": “{goal}” ({min} دقيقة).\nمن يريد الدراسة معاً فليأتِ 👉 {url}',wa_msg:'📚 {name} يدرس الآن في غرفة الدراسة "الأستاذ ماكسويل" ({min} دقيقة).\nمن يريد الدراسة معاً فليأتِ 👉 {url}',wa_someone:'أحدهم',wa_copied:'✓ تم نسخ الرسالة. عندما تُفتح مجموعة واتساب الصقها في خانة الرسالة (Ctrl+V على الحاسوب، أو اضغط مطولاً › لصق على الهاتف) ثم أرسلها.',wa_copy_fail:'فُتحت المجموعة. تعذّر نسخ الرسالة؛ يمكنك كتابة "أنا في الغرفة، تعالوا".',mic_btn_on:'🎙 الميكروفون',mic_btn_off:'🔇 كتم',
     mic_allow:'🎙 اسمح بالتحدث',mic_revoke:'🔇 كتم',mute_all:'كتم الجميع',cam_hint:'شغّل الكاميرا ليراك من في الغرفة.',cam_solo:'وضع منفرد: أنت فقط ترى الكاميرا.',vid_fail:'تعذّر الاتصال',vid_wait:'جارٍ الاتصال…',lang_name:'العربية',close:'إغلاق'}
   };
   function T(k,v){var s=(L[LANG]&&L[LANG][k]!==undefined)?L[LANG][k]:L.tr[k]; if(s===undefined)return k; if(typeof s!=='string')return s; v=v||{}; if(s.indexOf('{cn}')>=0&&v.cn===undefined)v.cn=CN(); return s.replace(/\{(\w+)\}/g,function(m,n){return v[n]!==undefined?v[n]:m;});}
