@@ -1,0 +1,12 @@
+{
+  "name": "maxwell-hoca-bildirim",
+  "version": "1.0.0",
+  "description": "Biri odada çalışmaya başlayınca diğer üyelere bildirim gönderir",
+  "main": "index.js",
+  "engines": { "node": "20" },
+  "dependencies": {
+    "@google-cloud/functions-framework": "^3.4.0",
+    "@google/events": "^5.4.0",
+    "firebase-admin": "^12.7.0"
+  }
+}

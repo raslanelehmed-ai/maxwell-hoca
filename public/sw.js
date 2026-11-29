@@ -12,3 +12,27 @@ self.addEventListener('fetch', (e) => {
   if (e.request.mode !== 'navigate') return; // diğer her şey doğrudan internete gider
   e.respondWith(fetch(e.request).catch(() => new Response(OFFLINE, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
 });
+
+// Bildirimler: Firebase Cloud Messaging "data" mesajlarını kendimiz gösteririz.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  const m = d.data || d;
+  const title = m.title || 'Maxwell Hoca';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: m.body || '',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    tag: m.tag || 'maxwell-room',
+    renotify: true,
+    data: { url: m.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ws) => {
+    for (const w of ws) { if (w.url.startsWith(self.registration.scope) && 'focus' in w) return w.focus(); }
+    return self.clients.openWindow(url);
+  }));
+});
