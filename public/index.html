@@ -31,12 +31,16 @@
   var timer;
   function updateLighting(){
     var local=new Date();
-    var h=local.getHours();
-    root.dataset.lighting=h>=7&&h<19?'day':'night';
+    var h=local.getHours(), pref='auto';
+    try{pref=localStorage.getItem('maxwell.theme')||'auto';}catch(e){}
+    root.dataset.lighting=pref==='day'||pref==='night'?pref:(h>=7&&h<19?'day':'night');
+    root.dataset.theme=pref==='day'||pref==='night'?pref:'auto';
     clearTimeout(timer);
     timer=setTimeout(updateLighting,60000-(local.getTime()%60000));
   }
   updateLighting();
+  // Tema tercihi: 'auto' (saate göre), 'day' (gündüz) ya da 'night' (gece)
+  window.__setTheme=function(v){try{if(v==='day'||v==='night')localStorage.setItem('maxwell.theme',v);else localStorage.removeItem('maxwell.theme');}catch(e){} updateLighting();};
   window.addEventListener('focus',updateLighting);
   window.addEventListener('pageshow',updateLighting);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)updateLighting();});
@@ -338,9 +342,9 @@
   :root{--bg:#111929;--card:#1a263a;--line:#39475c;--text:#f5f1e8;--mut:#bcc8d9;--acc:#f4cba3;--acc2:#f4cba3;--on-acc:#1f2333;
     --ok:#7fc79a;--warn:#f2c94c;--field:#111d30;--button:#24354d;--selected:#293a54;--chat:#253750;--chat-line:#39475c;--chat-me:#2d4b43;
     --avatar:#293a54;--side:#162034;--side-line:#344159;--dialog-shade:rgba(6,10,18,.72);--serif:Georgia,"Noto Serif","Times New Roman",serif}
-  :root[data-lighting="day"]{--bg:#f2eee5;--card:#fcfaf5;--line:#ded8cb;--text:#222b24;--mut:#545c51;--acc:#254738;--acc2:#254738;--on-acc:#fff9ed;
-    --ok:#3f7a52;--field:#f6f2ea;--button:#ebe5d8;--selected:#dce7d8;--chat:#eee8dc;--chat-line:#ded8cb;--chat-me:#dce8d6;--avatar:#d5dbc6;
-    --side:#e9e4d9;--side-line:#d9d2c3}
+  :root[data-lighting="day"]{--bg:#f3f1e9;--card:#fffdf7;--line:#d6d9cd;--text:#182c26;--mut:#53645b;--acc:#143f32;--acc2:#143f32;--on-acc:#fff8e8;
+    --ok:#3f7a52;--field:#f7f5ec;--button:#ecebe0;--selected:#dfeee1;--chat:#eef0e4;--chat-line:#d6d9cd;--chat-me:#dfeee1;--avatar:#f5d5c2;
+    --side:#ebece2;--side-line:#d6d9cd}
   button.primary,button.chip.on,.tabs button.on,.seg button.on,body.focus #chatFab{color:var(--on-acc)}
   button.primary:hover{filter:brightness(1.08)}
   h1,h2,.settings-head h2,#planCard .plan-h,#onb h2,#privateVoice h2,#studyBoard h2{font-family:var(--serif);font-weight:400;letter-spacing:-.015em}
@@ -543,6 +547,7 @@ window.SITE_CONFIG={
       <button type="button" id="tabPersonal" role="tab" aria-controls="panelPersonal" aria-selected="false" data-setting-text="settings_personal">Kişisel Bilgiler</button>
       <button type="button" id="tabAssistants" role="tab" aria-controls="panelAssistants" aria-selected="false" tabindex="-1" data-setting-text="settings_assistants">Gemler ve Asistanlar</button>
       <button type="button" id="tabTeacher" role="tab" aria-controls="panelTeacher" aria-selected="false" tabindex="-1" data-setting-text="settings_teacher">Hoca Ayarı</button>
+      <button type="button" id="tabTheme" role="tab" aria-controls="panelTheme" aria-selected="false" tabindex="-1" data-setting-text="settings_theme">Görünüm</button>
       <button type="button" id="tabNotifications" role="tab" aria-controls="panelNotifications" aria-selected="false" tabindex="-1" data-setting-text="settings_notifications">Bildirimler</button>
       <button type="button" id="tabLanguage" role="tab" aria-controls="panelLanguage" aria-selected="false" tabindex="-1" data-setting-text="settings_language">Dil Ayarı</button>
     </div>
@@ -638,6 +643,15 @@ window.SITE_CONFIG={
         <button type="submit" class="primary" data-setting-text="settings_save">Kaydet</button>
         <span id="teacherSaved" class="mut" role="status"></span>
       </form>
+    </section>
+    <section id="panelTheme" class="settings-panel" role="tabpanel" aria-labelledby="tabTheme" tabindex="0" hidden>
+      <p class="mut teacher-look-label" id="themeLabel" data-setting-text="theme_label">Tema</p>
+      <div id="themeChoices" class="chips" role="group" aria-labelledby="themeLabel" style="margin-top:0">
+        <button type="button" class="chip" data-theme="auto" data-setting-text="theme_auto">Otomatik</button>
+        <button type="button" class="chip" data-theme="day" data-setting-text="theme_day">Gündüz</button>
+        <button type="button" class="chip" data-theme="night" data-setting-text="theme_night">Gece</button>
+      </div>
+      <p class="mut small" id="themeHint" data-setting-text="theme_hint">Otomatikte gündüz 07:00–19:00 arasıdır, sonrası gece teması olur.</p>
     </section>
     <section id="panelNotifications" class="settings-panel" role="tabpanel" aria-labelledby="tabNotifications" tabindex="0" hidden>
       <div id="soundTestCard">
@@ -2685,6 +2699,7 @@ window.__gateTitle=function(state){
     memory_remove:"Sil",
     settings_title:"Ayarlar",
     settings_personal:"Kişisel Bilgiler",
+    settings_theme:"Görünüm",theme_label:"Tema",theme_auto:"Otomatik",theme_day:"Gündüz",theme_night:"Gece",theme_hint:"Otomatikte gündüz 07:00–19:00 arasıdır, sonrası gece teması olur.",
     settings_notifications:"Bildirimler",
     settings_assistants:"Gemler ve Asistanlar",
     settings_teacher:"Hoca Ayarı",
@@ -2795,6 +2810,7 @@ window.__gateTitle=function(state){
     memory_remove:"Remove",
     settings_title:"Settings",
     settings_personal:"Personal Information",
+    settings_theme:"Appearance",theme_label:"Theme",theme_auto:"Automatic",theme_day:"Day",theme_night:"Night",theme_hint:"Automatic uses the day theme from 07:00 to 19:00 and the night theme after that.",
     settings_notifications:"Notifications",
     settings_assistants:"Gems and Assistants",
     settings_teacher:"Teacher Settings",
@@ -2905,6 +2921,7 @@ window.__gateTitle=function(state){
     memory_remove:"حذف",
     settings_title:"الإعدادات",
     settings_personal:"المعلومات الشخصية",
+    settings_theme:"المظهر",theme_label:"السمة",theme_auto:"تلقائي",theme_day:"نهاري",theme_night:"ليلي",theme_hint:"في الوضع التلقائي تكون السمة النهارية من 07:00 إلى 19:00 ثم الليلية بعد ذلك.",
     settings_notifications:"الإشعارات",
     settings_assistants:"أدوات Gem والمساعدون",
     settings_teacher:"إعدادات المعلّم",
@@ -3136,6 +3153,9 @@ window.__gateTitle=function(state){
     save(); applyLook(); renderChat(); statsPush(true);
     $('#teacherSaved').textContent=T('settings_saved');
   });
+  function markTheme(){var cur=document.documentElement.dataset.theme||'auto'; document.querySelectorAll('#themeChoices [data-theme]').forEach(function(b){b.classList.toggle('on',b.dataset.theme===cur); b.setAttribute('aria-pressed',b.dataset.theme===cur?'true':'false');});}
+  $('#themeChoices').addEventListener('click',function(e){var b=e.target.closest('[data-theme]'); if(!b)return; if(window.__setTheme)window.__setTheme(b.dataset.theme); markTheme();});
+  $('#tabTheme').addEventListener('click',markTheme);
   $('#langSel').addEventListener('change',function(){setLang(this.value);});
   window.__afterGate=function(u){ window.__gUserName=(u&&u.displayName)||''; setTimeout(function(){openOnb();},300); };
 
