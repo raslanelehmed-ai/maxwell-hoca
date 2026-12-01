@@ -1820,9 +1820,13 @@ window.__gateTitle=function(state){
   function gFetch(path,opts,key){
     opts=opts||{};
     opts.headers=Object.assign({'x-goog-api-key':key},opts.headers||{});
-    var ctl=null, to=null;
-    try{ctl=new AbortController();opts.signal=ctl.signal;to=setTimeout(function(){ctl.abort();},20000);}catch(e){}
-    return fetch('https://generativelanguage.googleapis.com/v1beta/'+path,opts).then(function(r){clearTimeout(to);
+    var ctl=null, to=null, timedOut=false;
+    try{ctl=new AbortController();opts.signal=ctl.signal;to=setTimeout(function(){timedOut=true;ctl.abort();},30000);}catch(e){}
+    return fetch('https://generativelanguage.googleapis.com/v1beta/'+path,opts).catch(function(err){
+      clearTimeout(to);
+      if(timedOut||(err&&err.name==='AbortError')){var e=new Error(T('gemini_timeout'));e.status=0;e.timeout=true;throw e;}
+      throw err;
+    }).then(function(r){clearTimeout(to);
       return r.json().catch(function(){return {};}).then(function(j){
         if(!r.ok){var e=new Error((j&&j.error&&j.error.message)||('HTTP '+r.status));e.status=r.status;throw e;}
         return j;
@@ -2699,6 +2703,7 @@ window.__gateTitle=function(state){
     settings_testing:"Bağlantı deneniyor…",
     settings_connected:"Bağlandı ({model}). Gemini: {reply}",
     settings_connection_error:"Bağlantı kurulamadı. {error}",
+    gemini_timeout:"Gemini 30 saniyede cevap vermedi. İnternet bağlantını ya da ağının Gemini'ye erişimini kontrol et.",
     settings_tone_sert:"Doğrudan konuşur ve seni zorlar.",
     settings_tone_dengeli:"Dostça ve dürüst konuşur.",
     settings_tone_yumusak:"Sabırlı ve destekleyici konuşur.",
@@ -2808,6 +2813,7 @@ window.__gateTitle=function(state){
     settings_testing:"Testing the connection…",
     settings_connected:"Connected ({model}). Gemini: {reply}",
     settings_connection_error:"Could not connect. {error}",
+    gemini_timeout:"Gemini did not respond within 30 seconds. Check your internet connection or whether your network can reach Gemini.",
     settings_tone_sert:"Direct and demanding.",
     settings_tone_dengeli:"Friendly and honest.",
     settings_tone_yumusak:"Patient and supportive.",
@@ -2917,6 +2923,7 @@ window.__gateTitle=function(state){
     settings_testing:"جارٍ اختبار الاتصال…",
     settings_connected:"تم الاتصال ({model}). رد Gemini: {reply}",
     settings_connection_error:"تعذّر الاتصال. {error}",
+    gemini_timeout:"لم يردّ Gemini خلال 30 ثانية. تحقق من اتصالك بالإنترنت أو من وصول شبكتك إلى Gemini.",
     settings_tone_sert:"يتحدث بصراحة وحزم.",
     settings_tone_dengeli:"ودود وصريح.",
     settings_tone_yumusak:"صبور وداعم.",
