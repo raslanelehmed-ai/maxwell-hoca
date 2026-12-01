@@ -96,15 +96,12 @@
 
   /* çalışma düzeni */
   .grid{display:grid;grid-template-columns:1fr;gap:16px}
-  @media(min-width:880px){.grid{grid-template-columns:1.05fr 1fr;align-items:start}}
   .grid .card{margin-bottom:0}
   .col{display:flex;flex-direction:column;gap:16px}
-  @media(min-width:880px){#chatCol{position:sticky;top:16px;max-height:calc(100vh - 32px)}}
 
   /* sahne */
   @media(min-width:880px){
     main{max-width:1350px}
-    main .grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
   }
   #studyRoom{display:block;position:relative;container-type:inline-size}
   .studyRoomFilm{position:relative;isolation:isolate}
@@ -327,15 +324,15 @@
   body.focus .grid>.col:first-child{display:none}
   body.focus #run .card{margin-bottom:0}
   body.focus #camwrap{display:none!important}
-  #drawerClose,#chatFab{display:none}
-  body.focus #chatFab{position:fixed;bottom:16px;right:16px;z-index:600;background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:600;padding:12px 16px;border-radius:999px}
-  @media(min-width:900px){:root[data-nav-collapsed] body.focus #chatFab{display:block}}
-  body.focus #chatFab.dot::after,#sideNav [data-nav=chat].dot .l::after,#sideNav [data-nav=chat].dot .s::after{content:" •";color:var(--warn)}
-  body.focus #chatCol{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);max-height:none;background:var(--bg);z-index:700;padding:56px 14px 14px;overflow:auto;transform:translateX(105%);transition:transform .25s;box-shadow:-8px 0 24px rgba(0,0,0,.4)}
-  body.focus #chatCol.open{transform:none}
-  body.focus #drawerClose{display:block;position:absolute;top:12px;left:14px}
-  [dir=rtl] body.focus #chatCol{right:auto;left:0;transform:translateX(-105%)}
-  [dir=rtl] body.focus #chatCol.open{transform:none}
+  #chatFab{display:none}
+  #chatFab{position:fixed;bottom:16px;right:16px;z-index:600;background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:600;padding:12px 16px;border-radius:999px}
+  @media(min-width:900px){:root[data-nav-collapsed] #chatFab{display:block}}
+  #chatFab.dot::after,#sideNav [data-nav=chat].dot .l::after,#sideNav [data-nav=chat].dot .s::after{content:" •";color:var(--warn)}
+  #chatCol{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);max-height:none;background:var(--bg);z-index:700;padding:56px 14px 14px;overflow:auto;transform:translateX(105%);transition:transform .25s;box-shadow:-8px 0 24px rgba(0,0,0,.4)}
+  #chatCol.open{transform:none}
+  #drawerClose{display:block;position:absolute;top:12px;left:14px}
+  [dir=rtl] #chatCol{right:auto;left:0;transform:translateX(-105%)}
+  [dir=rtl] #chatCol.open{transform:none}
   [dir=rtl] .msg.me{align-self:flex-start} [dir=rtl] .msg.max{align-self:flex-end}
 
   /* ===== v9 · V2 tasarımı: gece lacivert/altın, gündüz krem/yeşil ===== */
@@ -357,6 +354,37 @@
   .st.w{background:#273d34;color:#bfe8c9}
   :root[data-lighting="day"] .st.w{background:#dce8d6;color:#24502f}
 
+
+  a.chip{display:inline-flex;align-items:center;padding:6px 12px;font-size:13px;border:1px solid var(--line);border-radius:999px;background:var(--button);color:var(--text);text-decoration:none}
+  a.chip:hover{border-color:var(--acc)}
+  @media(min-width:900px){
+    main{max-width:1240px}
+    .grid>.col:first-child{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:16px;align-items:start}
+    .grid>.col:first-child>#sceneCard{grid-column:1;grid-row:1 / span 4}
+    .grid>.col:first-child>#setup{grid-column:2;grid-row:1}
+  }
+  @media(max-width:899px){
+    body.focus #focusWrap{display:flex;flex-direction:column}
+    body.focus #whatsappInvite{display:none}
+    body.focus #fClock{order:-1;position:sticky;top:0;z-index:5;margin-bottom:10px}
+    body.focus #fClock #run>.card{padding:12px 14px;gap:8px}
+    body.focus #fClock #rClock{font-size:34px}
+    body.focus #fClock #run .row{gap:6px}
+    body.focus #fClock #run .row button{padding:6px 10px;font-size:13px}
+    body.focus #fClock #run details,body.focus #fClock #run .bar+.mut{display:none}
+  }
+  /* ===== Maket V2: kronometre kartı ve giriş sayfası ===== */
+  :root{--timer:#1c302d;--timer-line:#405752;--timer-text:#fff8e8;--timer-ring:#455b51}
+  :root[data-lighting="day"]{--timer:#143f32;--timer-line:#102d22}
+  #run>.card{background:var(--timer);border-color:var(--timer-line);color:var(--timer-text)}
+  #run .card .mut,#run .card .intent{color:rgba(255,248,232,.78)}
+  #run .card .big,#run .card #rClock{color:var(--timer-text)}
+  #run .card .bar{background:var(--timer-ring)}
+  #run .card button,#run .card .wa-share,#run .card summary{color:var(--timer-text)}
+  #run .card button,#run .card .wa-share{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.26)}
+  #run .card button:hover,#run .card .wa-share:hover{background:rgba(255,255,255,.17)}
+  #run .card textarea{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.26);color:var(--timer-text)}
+
   /* sol menü (geniş ekran) / alt sekme çubuğu (telefon) */
   #topbar{display:none}
   #sideNav{position:fixed;z-index:880;inset-block:0;inset-inline-start:0;width:204px;display:flex;flex-direction:column;gap:30px;
@@ -377,7 +405,7 @@
   #settingsDialog{inset:20px auto auto 216px}
   [dir=rtl] #settingsDialog{inset:20px 216px auto auto}
   [dir=rtl] #privateVoice{right:auto;left:12px}
-  [dir=rtl] body.focus #chatFab{right:auto;left:16px}
+  [dir=rtl] #chatFab{right:auto;left:16px}
   @media(min-width:900px){
     #sideNavToggle{position:fixed;display:grid;place-items:center;z-index:881;
       inset-block-start:8px;inset-inline-start:166px;width:32px;height:32px;padding:0;
@@ -406,7 +434,7 @@
     main>h1::before{content:"";display:inline-block;width:30px;height:30px;background:url(logo.svg) center/contain no-repeat;vertical-align:-3px;margin-inline-end:10px}
     body.focus main{padding-top:10px}
     #settingsDialog,[dir=rtl] #settingsDialog{inset:12px auto auto 12px;max-height:calc(100dvh - 88px)}
-    body.focus #chatCol{bottom:62px}
+    #chatCol{bottom:62px}
   }
 
   /* giriş ekranı */
@@ -429,6 +457,14 @@
     #gate .box{margin:0;padding-top:18px}
     #gateTitle{font-size:46px}
   }
+  #gate{background:var(--bg);gap:clamp(24px,5vw,72px);padding:clamp(20px,4vw,48px) clamp(20px,5vw,72px);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #gate .gate-copy{background:none;border:0;padding:0}
+  #gate .gate-art{border-radius:14px;overflow:hidden;box-shadow:0 18px 44px rgba(10,20,16,.28);align-self:center;min-height:min(70vh,560px)}
+  #gate .gate-art::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 48%,rgba(5,15,12,.78))}
+  #gate .gate-art .chalk{z-index:1;top:auto;bottom:7%;left:7%;right:22%;text-align:start;transform:none}
+  #gate .gate-art .chalk span{font-size:clamp(26px,3vw,44px);line-height:1.08}
+  #gate .gate-art .chalk i{display:none}
+  @media(max-width:880px){#gate{padding:0;gap:0;grid-template-columns:1fr;grid-template-rows:auto 1fr}#gate .gate-art{order:-1;height:220px;min-height:0;align-self:stretch}#gate .gate-copy{padding:20px 22px 28px}#gate .gate-art{border-radius:0;box-shadow:none;min-height:0}}
 
   /* Maxwell'in "nasıl gitti?" bandı */
   #alertBanner{background:#362821;color:#ffe9d2;border:1px solid #bf875c}
@@ -755,15 +791,15 @@ window.SITE_CONFIG={
     <p class="mut small" id="gateErr" style="margin:12px 0 0"></p>
   </div>
   </div>
-  <div class="gate-art" aria-hidden="true"><div class="chalk"><span id="gateChalk">Çalışma odası</span><i>∇ × E = −∂B/∂t</i></div></div>
+  <div class="gate-art" aria-hidden="true"><div class="chalk"><span id="gateChalk">Bugün neye odaklanacaksın?</span><i>∇ × E = −∂B/∂t</i></div></div>
 </div>
 <script>
 // Giriş ekranı başlığı: duruma ve dile göre
 window.__gateTitle=function(state){
   var L=(document.documentElement.lang||'tr').slice(0,2);
-  var D={tr:{login:'Birlikte <em>çalışalım.</em>',request:'Erişim iste',pending:'Onay bekleniyor',error:'Bağlantı sorunu',wait:'Maxwell Hoca',chalk:'Çalışma odası'},
-    en:{login:'Let’s <em>study together.</em>',request:'Request access',pending:'Waiting for approval',error:'Connection problem',wait:'Maxwell Hoca',chalk:'Study room'},
-    ar:{login:'لندرس <em>معاً.</em>',request:'طلب الوصول',pending:'بانتظار الموافقة',error:'مشكلة في الاتصال',wait:'الأستاذ ماكسويل',chalk:'غرفة الدراسة'}};
+  var D={tr:{login:'Birlikte <em>çalışalım.</em>',request:'Erişim iste',pending:'Onay bekleniyor',error:'Bağlantı sorunu',wait:'Maxwell Hoca',chalk:'Bugün neye odaklanacaksın?'},
+    en:{login:'Let’s <em>study together.</em>',request:'Request access',pending:'Waiting for approval',error:'Connection problem',wait:'Maxwell Hoca',chalk:'What will you focus on today?'},
+    ar:{login:'لندرس <em>معاً.</em>',request:'طلب الوصول',pending:'بانتظار الموافقة',error:'مشكلة في الاتصال',wait:'الأستاذ ماكسويل',chalk:'على ماذا ستركّز اليوم؟'}};
   var d=D[L]||D.tr; var c=document.getElementById('gateChalk'); if(c)c.textContent=d.chalk;
   return d[state]||d.wait;
 };
@@ -1967,9 +2003,9 @@ window.__gateTitle=function(state){
     var focused=document.activeElement;
     var focusedId=ul.contains(focused)?focused.dataset.taskId:null;
     var locale=document.documentElement.lang;
-    var copy=locale==='ar'?['المهام','أضف مهمة من تبويب المهام.']:
-      locale==='en'?['Tasks','Add a task from the Tasks tab.']:
-      ['Görevler','Görevler sekmesinden bir görev ekle.'];
+    var copy=locale==='ar'?['المهام','أضف مهمة من «المهام» في القائمة.']:
+      locale==='en'?['Tasks','Add a task from Tasks in the menu.']:
+      ['Görevler','Soldaki menüden Görevler\'e girip bir görev ekle.'];
     $('#studyBoardTitle').textContent=copy[0];
     $('#studyBoardEmpty').textContent=copy[1];
     $('#studyBoardEmpty').hidden=tasks.length>0;
@@ -2136,7 +2172,7 @@ window.__gateTitle=function(state){
   $('#camBtn').addEventListener('click',function(){V.toggle();});
   $('#pipBtn').addEventListener('click',openPip);
   $('#gTest').addEventListener('click',testGemini);
-  $('#nameIn').addEventListener('change',function(){store.name=$('#nameIn').value.trim().slice(0,40);save();});
+  $('#nameIn').addEventListener('change',function(){store.name=$('#nameIn').value.trim().slice(0,40);save();greet();});
   $('#toneChips').addEventListener('click',function(e){var t=e.target.dataset&&e.target.dataset.t; if(t)setTone(t);});
   $('#tabChat').addEventListener('click',function(){showTab('chat');});
   $('#tabTasks').addEventListener('click',function(){showTab('tasks');});
@@ -2722,7 +2758,7 @@ window.__gateTitle=function(state){
     settings_tone_sert:"Doğrudan konuşur ve seni zorlar.",
     settings_tone_dengeli:"Dostça ve dürüst konuşur.",
     settings_tone_yumusak:"Sabırlı ve destekleyici konuşur.",
-    app_title:'Çalışma Arkadaşı',sub:'{cn} masasında makale yazıyor, sen de çalış. Süre dolunca kalemi bırakıp sana döner, ne yaptığını sorar; sohbetten yazarak cevap verirsin.',
+    app_title:'Çalışma Arkadaşı',greet:'Hoş geldin, {name}.',greet0:'Hoş geldin.',greet_sub:'Bir görev seç; kendi başına ya da odada çalışmaya başla.',sub:'{cn} masasında makale yazıyor, sen de çalış. Süre dolunca kalemi bırakıp sana döner, ne yaptığını sorar; sohbetten yazarak cevap verirsin.',
     lbl_intent:'Bu blokta ne yapacaksın?',ph_intent:'Örnek: Sinyaller slayt 12–20',lbl_name:'Adın ({cn} sana böyle hitap etsin)',ph_name:'Boş bırakırsan "öğrencim" der',
     lbl_profile:'{cn} beni şöyle tanısın (isteğe bağlı)',lbl_notes:'{cn} hep hatırlasın: kritik notlar',btn_add:'Ekle',lbl_tone:'{cn} tonu',tone_sert:'Sert',tone_dengeli:'Dengeli',tone_yumusak:'Yumuşak',
     room_duration:'Odadaki çalışma süren (dakika)',room_remaining:'Odada kalan süre: {t}',room_finished:'Oda süren bitti. Yeniden başlatarak görüntülü odaya dönebilirsin.',room_duration_invalid:'Oda süresi en az 0,2 dakika olmalı.',
@@ -2833,7 +2869,7 @@ window.__gateTitle=function(state){
     settings_tone_sert:"Direct and demanding.",
     settings_tone_dengeli:"Friendly and honest.",
     settings_tone_yumusak:"Patient and supportive.",
-    app_title:'Study Buddy',sub:'{cn} is writing a paper at the desk, and you study too. When time is up, they put the pen down, turn to you and ask what you did; you answer in the chat.',
+    app_title:'Study Buddy',greet:'Welcome, {name}.',greet0:'Welcome.',greet_sub:'Pick a task, then start studying on your own or in the room.',sub:'{cn} is writing a paper at the desk, and you study too. When time is up, they put the pen down, turn to you and ask what you did; you answer in the chat.',
     lbl_intent:'What will you do in this block?',ph_intent:'Example: Signals slides 12–20',lbl_name:'Your name ({cn} will call you this)',ph_name:'Leave empty and they\'ll say "my student"',
     lbl_profile:'How {cn} should know you (optional)',lbl_notes:'Key notes {cn} always remembers',btn_add:'Add',lbl_tone:'{cn}\'s tone',tone_sert:'Strict',tone_dengeli:'Balanced',tone_yumusak:'Gentle',
     room_duration:'Your study time in the room (minutes)',room_remaining:'Room time left: {t}',room_finished:'Your room time is up. Start a new session to return to the video room.',room_duration_invalid:'Room time must be at least 0.2 minutes.',
@@ -2944,7 +2980,7 @@ window.__gateTitle=function(state){
     settings_tone_sert:"يتحدث بصراحة وحزم.",
     settings_tone_dengeli:"ودود وصريح.",
     settings_tone_yumusak:"صبور وداعم.",
-    app_title:'رفيق الدراسة',sub:'{cn} يكتب مقالاً على مكتبه، وأنت أيضاً ادرس. عندما ينتهي الوقت يضع القلم ويلتفت إليك ويسألك ماذا أنجزت، وتجيب في المحادثة.',
+    app_title:'رفيق الدراسة',greet:'أهلاً بك، {name}.',greet0:'أهلاً بك.',greet_sub:'اختر مهمة وابدأ الدراسة وحدك أو في الغرفة.',sub:'{cn} يكتب مقالاً على مكتبه، وأنت أيضاً ادرس. عندما ينتهي الوقت يضع القلم ويلتفت إليك ويسألك ماذا أنجزت، وتجيب في المحادثة.',
     lbl_intent:'ماذا ستفعل في هذه الجلسة؟',ph_intent:'مثال: شرائح الإشارات 12–20',lbl_name:'اسمك (سيناديك {cn} به)',ph_name:'اتركه فارغاً وسيقول "تلميذي"',
     lbl_profile:'كيف يعرفك {cn} (اختياري)',lbl_notes:'ملاحظات مهمة يتذكرها {cn} دائماً',btn_add:'إضافة',lbl_tone:'نبرة {cn}',tone_sert:'صارم',tone_dengeli:'متوازن',tone_yumusak:'لطيف',
     room_duration:'مدة دراستك في الغرفة (بالدقائق)',room_remaining:'الوقت المتبقي في الغرفة: {t}',room_finished:'انتهى وقتك. ابدأ جلسة جديدة للعودة إلى غرفة الفيديو.',room_duration_invalid:'يجب ألا تقل مدة الغرفة عن ٠٫٢ دقيقة.',
@@ -2974,7 +3010,7 @@ window.__gateTitle=function(state){
     robot:{name:'Robo Hoca',persona:{tr:'yardımsever, biraz esprili bir çalışma robotu',en:'a helpful, slightly witty study robot',ar:'روبوت دراسة مساعد وظريف قليلاً'}}};
   function look(){return LOOKS[store.look]?store.look:'prof';}
   function CN(){return (store.charName||'').trim()||LOOKS[look()].name;}
-  var I18N=[['main>h1','app_title'],['main>.sub','sub'],['label[for=intent]','lbl_intent'],['#intent','ph_intent','ph'],['label[for=nameIn]','lbl_name'],['#nameIn','ph_name','ph'],
+  var I18N=[['label[for=intent]','lbl_intent'],['#intent','ph_intent','ph'],['label[for=nameIn]','lbl_name'],['#nameIn','ph_name','ph'],
     ['label[for=noteIn]','lbl_notes'],['#noteAdd','btn_add'],['#taskAdd','btn_add'],['#emailAdd','btn_add'],['#toneLabel','lbl_tone'],
     ['#toneChips [data-t=sert]','tone_sert'],['#toneChips [data-t=dengeli]','tone_dengeli'],['#toneChips [data-t=yumusak]','tone_yumusak'],['label[for=roomDuration]','room_duration'],['label[for=interval]','lbl_interval'],['next:#interval','unit_min'],
     ['label[for=gKey]','lbl_key'],['#gTest','btn_test'],['#startBtn','btn_start'],['#soundBtn','btn_sound'],['#pipBtn','btn_pip'],['#endBtn','btn_end'],['#tabChat','tab_chat'],
@@ -2984,6 +3020,9 @@ window.__gateTitle=function(state){
     ['#onbTitle','onb_title'],['#onbSub','onb_sub'],['#onbCNameL','onb_cname'],['#onbMeL','onb_myname'],['#onbKeyL','onb_key'],['#onbHelp','onb_keyhelp'],['#onbGet','onb_getkey'],['#onbSave','onb_save'],['#onbSkip','onb_skip'],
     ['#gateIntro','g_intro'],['#planH','plan_h'],['#soundTestH','snd_h'],['#soundTestHint','snd_hint'],['#testRunBtn','btn_test_run'],['#alertGo','alert_go'],
     ['#quickReplies [data-qr=qr_done]','qr_done'],['#quickReplies [data-qr=qr_cont]','qr_cont'],['#quickReplies [data-qr=qr_stuck]','qr_stuck']];
+  function greetName(){var n=(store.name||'').trim()||String(window.__gUserName||'').trim(); return n.split(/\s+/)[0]||'';}
+  function greet(){var h=document.querySelector('main>h1'), sb=document.querySelector('main>.sub'); var n=greetName(); if(h)h.textContent=n?T('greet',{name:n}):T('greet0'); if(sb)sb.textContent=T('greet_sub');}
+  window.__greet=function(){greet();};
   function applyLang(){
     document.documentElement.lang=LANG; document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
     I18N.forEach(function(it){
@@ -2994,6 +3033,7 @@ window.__gateTitle=function(state){
       if(!el)return;
       if(it[2]==='ph') el.placeholder=T(it[1]); else el.textContent=T(it[1]);
     });
+    greet();
     var tt=document.querySelector('#tabTasks'); if(tt&&tt.firstChild&&tt.firstChild.nodeType===3) tt.firstChild.nodeValue=T('tab_tasks');
     document.querySelectorAll('.cn').forEach(function(e){e.textContent=CN();});
     var ls=document.querySelector('#langSel'); if(ls)ls.value=LANG;
@@ -3087,7 +3127,7 @@ window.__gateTitle=function(state){
   $('#settingsClose').addEventListener('click',function(){settings.close();});
   settings.addEventListener('close',function(){$('#settingsOpen').setAttribute('aria-expanded','false'); $('#settingsOpen').focus();});
   $('#personalSettings').addEventListener('submit',function(e){
-    e.preventDefault(); store.name=$('#nameIn').value.trim().slice(0,40); save();
+    e.preventDefault(); store.name=$('#nameIn').value.trim().slice(0,40); save(); greet();
     $('#personalSaved').textContent=T('settings_saved');
   });
   $('#assistantSettings').addEventListener('submit',function(e){
@@ -3157,7 +3197,7 @@ window.__gateTitle=function(state){
   $('#themeChoices').addEventListener('click',function(e){var b=e.target.closest('[data-theme]'); if(!b)return; if(window.__setTheme)window.__setTheme(b.dataset.theme); markTheme();});
   $('#tabTheme').addEventListener('click',markTheme);
   $('#langSel').addEventListener('change',function(){setLang(this.value);});
-  window.__afterGate=function(u){ window.__gUserName=(u&&u.displayName)||''; setTimeout(function(){openOnb();},300); };
+  window.__afterGate=function(u){ window.__gUserName=(u&&u.displayName)||''; greet(); setTimeout(function(){openOnb();},300); };
 
   /* ==== ÇALIŞMA SAATLERİ (herkes görür) ==== */
   var SS={remote:{},all:{},lastSent:'',timer:null};
@@ -3222,7 +3262,7 @@ window.__gateTitle=function(state){
   window.__layout=layout;
   function openDrawer(){$('#chatCol').classList.add('open');}
   function closeDrawer(){$('#chatCol').classList.remove('open');}
-  window.__openDrawer=function(){if(F.on)openDrawer();};
+  window.__openDrawer=function(){openDrawer();};
   $('#chatFab').addEventListener('click',function(){ if($('#chatCol').classList.contains('open'))closeDrawer(); else {openDrawer(); showTab('chat');} });
   $('#drawerClose').addEventListener('click',closeDrawer);
   // Odadaki kişilerin durumu, süreleri ve özel konuşma daveti tek listede (Oda paneli) durur; açıkken zamanı güncel tut.
@@ -3754,11 +3794,10 @@ window.__gateTitle=function(state){
   function closeSettings(){var d=$('#settingsDialog');if(d&&d.open){var c=$('#settingsClose');if(c)c.click();else d.close();}}
   function panel(tab){
     closeSettings();
-    if(focusMode()&&!drawerOpen())$('#chatFab').click();
+    if(!drawerOpen())$('#chatFab').click();
     var b=$(tab); if(b)b.click();
-    if(!focusMode()){var c=$('#chatCol'); if(c&&window.innerWidth<880)c.scrollIntoView({behavior:'smooth',block:'start'});}
   }
-  function top(){closeSettings(); if(focusMode()&&drawerOpen())$('#drawerClose').click(); window.scrollTo({top:0,behavior:'smooth'});}
+  function top(){closeSettings(); if(drawerOpen())$('#drawerClose').click(); window.scrollTo({top:0,behavior:'smooth'});}
   var act={
     home:top,
     focus:function(){
