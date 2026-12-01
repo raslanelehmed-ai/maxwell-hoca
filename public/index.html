@@ -204,6 +204,7 @@
   #chatForm textarea{min-height:44px;max-height:120px}
   .waiting #chatIn{border-color:var(--warn)}
   .tabs{display:flex;gap:8px}
+  .tabs[hidden]{display:none}
   .tabs button{flex:1;padding:10px 0;font-weight:600}
   .tabs button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
   .tabs button.dot::after{content:" •";color:var(--warn)}
@@ -306,21 +307,12 @@
     body.focus main{padding-top:52px}
     #fScene{max-width:calc(177.7778vh - 144px);max-width:calc(177.7778dvh - 144px)}
   }
-  .fgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-  @media(min-width:720px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .fgrid .card{margin:0}
   @media(min-width:1100px) and (min-aspect-ratio:5/4){
     #focusWrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;align-items:start;column-gap:14px}
     #fScene{grid-column:1;grid-row:1;max-width:calc(177.7778vh - 64px);max-width:calc(177.7778dvh - 64px)}
     #fClock{grid-column:2;grid-row:1;position:sticky;top:8px;align-self:start}
-    #focusWrap .fgrid{grid-column:1 / -1}
     #fClock #rClock{font-size:clamp(40px,4.2vw,64px)}
   }
-  #fTask h4,#fPeopleCard h4{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600}
-  #fTaskTxt{font-size:17px;font-weight:600;word-wrap:break-word}
-  #fNext{margin:6px 0 0;padding-inline-start:18px;font-size:13px;color:var(--mut)}
-  .pp{padding:8px 0;border-bottom:1px solid var(--line)} .pp:last-child{border-bottom:0}
-  .pp .st{font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap}
   #vids{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
   .vt{width:200px;background:#0d1014;border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .vt video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#000}
@@ -332,7 +324,9 @@
   body.focus #run .card{margin-bottom:0}
   body.focus #camwrap{display:none!important}
   #drawerClose,#chatFab{display:none}
-  body.focus #chatFab{display:block;position:fixed;bottom:16px;right:16px;z-index:600;background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:600;padding:12px 16px;border-radius:999px}
+  body.focus #chatFab{position:fixed;bottom:16px;right:16px;z-index:600;background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:600;padding:12px 16px;border-radius:999px}
+  @media(min-width:900px){:root[data-nav-collapsed] body.focus #chatFab{display:block}}
+  body.focus #chatFab.dot::after,#sideNav [data-nav=chat].dot .l::after,#sideNav [data-nav=chat].dot .s::after{content:" •";color:var(--warn)}
   body.focus #chatCol{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);max-height:none;background:var(--bg);z-index:700;padding:56px 14px 14px;overflow:auto;transform:translateX(105%);transition:transform .25s;box-shadow:-8px 0 24px rgba(0,0,0,.4)}
   body.focus #chatCol.open{transform:none}
   body.focus #drawerClose{display:block;position:absolute;top:12px;left:14px}
@@ -355,7 +349,7 @@
   .big,#rClock{font-family:var(--serif);font-weight:400;letter-spacing:-.02em}
   .card{border-radius:12px}
   .small,.msg.sys .mb{font-size:13px}
-  .msg .mt,.pp .st,.mem .st,.vbar,.vbar .chip{font-size:12px}
+  .msg .mt,.mem .st,.vbar,.vbar .chip{font-size:12px}
   .st.w{background:#273d34;color:#bfe8c9}
   :root[data-lighting="day"] .st.w{background:#dce8d6;color:#24502f}
 
@@ -408,7 +402,6 @@
     main>h1::before{content:"";display:inline-block;width:30px;height:30px;background:url(logo.svg) center/contain no-repeat;vertical-align:-3px;margin-inline-end:10px}
     body.focus main{padding-top:10px}
     #settingsDialog,[dir=rtl] #settingsDialog{inset:12px auto auto 12px;max-height:calc(100dvh - 88px)}
-    body.focus #chatFab{bottom:76px}
     body.focus #chatCol{bottom:62px}
   }
 
@@ -480,14 +473,7 @@
   @media(max-width:700px){.admin-grid{grid-template-columns:minmax(0,1fr)}#adminDialog{padding:16px}}
 
   /* WhatsApp grubuna haber ver */
-  #waNudge{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px;padding:12px 14px;border-radius:12px;
-    background:rgba(37,211,102,.10);border:1px solid rgba(37,211,102,.45);position:relative;padding-inline-end:38px}
-  #waNudge[hidden]{display:none}
-  #waNudgeText{flex:1 1 200px;font-size:14px}
-  .wa-btn,.wa-share{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;font-weight:600;text-decoration:none;cursor:pointer}
-  .wa-btn{background:#25d366;color:#08311a;padding:10px 14px}
-  .wa-btn:hover{filter:brightness(1.06)}
-  .wa-x{position:absolute;top:6px;inset-inline-end:6px;border:0;background:none;color:var(--mut);font-size:20px;line-height:1;padding:4px 6px}
+  .wa-share{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;font-weight:600;text-decoration:none;cursor:pointer}
   .wa-share{border:1px solid rgba(37,211,102,.6);color:var(--text);background:transparent;padding:12px 14px;font-weight:500}
   .wa-share:hover{background:rgba(37,211,102,.12)}
   .wa-share[hidden]{display:none}
@@ -557,6 +543,7 @@ window.SITE_CONFIG={
       <button type="button" id="tabPersonal" role="tab" aria-controls="panelPersonal" aria-selected="false" data-setting-text="settings_personal">Kişisel Bilgiler</button>
       <button type="button" id="tabAssistants" role="tab" aria-controls="panelAssistants" aria-selected="false" tabindex="-1" data-setting-text="settings_assistants">Gemler ve Asistanlar</button>
       <button type="button" id="tabTeacher" role="tab" aria-controls="panelTeacher" aria-selected="false" tabindex="-1" data-setting-text="settings_teacher">Hoca Ayarı</button>
+      <button type="button" id="tabNotifications" role="tab" aria-controls="panelNotifications" aria-selected="false" tabindex="-1" data-setting-text="settings_notifications">Bildirimler</button>
       <button type="button" id="tabLanguage" role="tab" aria-controls="panelLanguage" aria-selected="false" tabindex="-1" data-setting-text="settings_language">Dil Ayarı</button>
     </div>
     <section id="panelPersonal" class="settings-panel" role="tabpanel" aria-labelledby="tabPersonal" tabindex="0" hidden>
@@ -651,6 +638,17 @@ window.SITE_CONFIG={
         <button type="submit" class="primary" data-setting-text="settings_save">Kaydet</button>
         <span id="teacherSaved" class="mut" role="status"></span>
       </form>
+    </section>
+    <section id="panelNotifications" class="settings-panel" role="tabpanel" aria-labelledby="tabNotifications" tabindex="0" hidden>
+      <div id="soundTestCard">
+        <h3 id="soundTestH" style="margin:0">Ses ve uyarı testi</h3>
+        <p class="mut small" id="soundTestHint" style="margin:6px 0 0">Süre dolunca ses çalar; ekranda ve sekme başlığında uyarı görünür. Ses kapalıyken de görsel uyarı çalışır. Sayfa arka sekmede açık kalabilir.</p>
+        <div class="row">
+          <button type="button" id="soundBtn">Sesi dene</button>
+          <button type="button" class="chip" id="soundToggle" aria-pressed="true">🔊 Ses açık</button>
+          <button type="button" id="testRunBtn">30 saniyelik test oturumu</button>
+        </div>
+      </div>
     </section>
     <section id="panelLanguage" class="settings-panel" role="tabpanel" aria-labelledby="tabLanguage" tabindex="0" hidden>
       <label for="langSel" data-setting-text="settings_language">Dil Ayarı</label>
@@ -784,10 +782,6 @@ window.__gateTitle=function(state){
   <div id="focusWrap" hidden>
     <div id="fScene"></div>
     <div id="fClock"></div>
-    <div class="fgrid">
-      <div class="card" id="fTask"><h4 id="fTaskH">Şimdi yapılan görev</h4><div id="fTaskTxt"></div><h4 id="fNextH" style="margin-top:12px">Sıradaki görevlerin</h4><ul id="fNext"></ul></div>
-      <div class="card" id="fPeopleCard"><h4 id="fPeopleH">Kişiler</h4><div id="fPeople"></div></div>
-    </div>
     <button type="button" id="chatFab">💬 Sohbet</button>
   </div>
 
@@ -1048,16 +1042,6 @@ window.__gateTitle=function(state){
       <button class="primary" id="startBtn">Çalışmaya başla</button>
     </div>
 
-    <div class="card" id="soundTestCard">
-      <div style="font-weight:600" id="soundTestH">Ses ve uyarı testi</div>
-      <p class="mut small" id="soundTestHint" style="margin:6px 0 0">Süre dolunca ses çalar; ekranda ve sekme başlığında uyarı görünür. Ses kapalıyken de görsel uyarı çalışır. Sayfa arka sekmede açık kalabilir.</p>
-      <div class="row">
-        <button type="button" id="soundBtn">Sesi dene</button>
-        <button type="button" class="chip" id="soundToggle" aria-pressed="true">🔊 Ses açık</button>
-        <button type="button" id="testRunBtn">30 saniyelik test oturumu</button>
-      </div>
-    </div>
-
     <div class="card" id="todayCard" hidden>
       <div style="font-weight:600;margin-bottom:10px">Bugün</div>
       <div class="stat">
@@ -1078,11 +1062,6 @@ window.__gateTitle=function(state){
           <div class="bar"><i id="rBar"></i></div>
           <div class="center mut" id="rNext"></div>
           <div class="center mut" id="roomRemaining" hidden></div>
-          <div id="waNudge" role="status" hidden>
-            <span id="waNudgeText">Arkadaşların bilsin, gelip seninle çalışsın.</span>
-            <a id="waNudgeBtn" class="wa-btn" href="#" target="_blank" rel="noopener">📣 WhatsApp grubuna haber ver</a>
-            <button type="button" id="waNudgeClose" class="wa-x" aria-label="Kapat">×</button>
-          </div>
           <div id="waToast" role="status" aria-live="polite" hidden></div>
           <div class="actions">
             <button id="pauseBtn">Duraklat</button>
@@ -1104,7 +1083,7 @@ window.__gateTitle=function(state){
 
     <div class="col" id="chatCol">
       <button type="button" class="chip" id="drawerClose">Kapat</button>
-      <div class="tabs" id="tabs">
+      <div class="tabs" id="tabs" hidden><!-- Görsel sekmeler kaldırıldı; menü bu düğmeleri programatik olarak tıklayıp paneli açar, sayaç ve rozet durumu da burada tutulur. -->
         <button type="button" id="tabChat" class="on">Sohbet</button>
         <button type="button" id="tabTasks">Görevler <span id="taskCount"></span></button>
         <button type="button" id="tabRoom">Oda</button>
@@ -1304,7 +1283,7 @@ window.__gateTitle=function(state){
     store.active={start:t,intent:intent,intents:[intent],intervalMin:iv,nextAt:t+iv*60000,pausedAt:null,pausedTotal:0,checkins:[],awaiting:false,lastBeep:0,chat:[],roomLimitMs:duration*60000};
     save(); show();
     if(window.__rtcSync)window.__rtcSync();
-    if(mode()==='oda'&&!test){var wn=$('#waNudge'); if(wn){wn.hidden=false; renderWa();} if(window.__roomNotify)window.__roomNotify();}
+    if(mode()==='oda'&&!test){renderWa(); if(window.__roomNotify)window.__roomNotify();}
     if(mode()==='oda'&&resumeRoomCamera){resumeRoomCamera=false; V.toggle();}
     maxAI('intro','',tx(T('intro_h',{ad:ad(),goal:intent,iv:fmtIv(iv)}),T('intro_s',{ad:ad(),goal:intent,iv:fmtIv(iv)})));
   }
@@ -1328,7 +1307,7 @@ window.__gateTitle=function(state){
   }
 
   function finishSession(expired,t){
-    var a=store.active; var wn=$('#waNudge'); if(wn)wn.hidden=true;
+    var a=store.active;
     clearTimeout(endArmed); endArmed=null; $('#endBtn').textContent=T('btn_end');
     var elN=expired?a.roomLimitMs:elapsed(a,t);
     var finishedAt=expired?Math.min(t,a.start+a.pausedTotal+elN):t;
@@ -1425,7 +1404,6 @@ window.__gateTitle=function(state){
   function renderWa(){
     var a=store.active, room=!!a&&mode()==='oda';
     var b=$('#waShareBtn'); if(b){b.hidden=!room; b.textContent=T('wa_share'); if(room)b.href=waLink();}
-    var n=$('#waNudge'); if(n){ if(!room)n.hidden=true; else{ $('#waNudgeBtn').href=waLink(); $('#waNudgeBtn').textContent=T('wa_nudge_btn'); $('#waNudgeText').textContent=T('wa_nudge'); } }
   }
   function renderRun(){
     renderWa();
@@ -1964,7 +1942,6 @@ window.__gateTitle=function(state){
     t.doneAt=checked?now():null;
     save();
     renderTasks();
-    if(window.__renderFocusTasks)window.__renderFocusTasks();
     if(t.done)addMsg('max',tx('Bir tane bitti. Sıradakine geç.','Bir görev tamam, eline sağlık!'));
   }
   function renderStudyBoard(tasks){
@@ -2119,8 +2096,6 @@ window.__gateTitle=function(state){
 
   /* ---- olaylar ---- */
   $('#startBtn').addEventListener('click',function(){startSession();});
-  $('#waNudgeClose').addEventListener('click',function(){$('#waNudge').hidden=true;});
-  $('#waNudgeBtn').addEventListener('click',function(ev){waShare.call(this,ev); setTimeout(function(){$('#waNudge').hidden=true;},400);});
   $('#waShareBtn').addEventListener('click',waShare);
   $('#blockNote').addEventListener('input',function(){
     if(store.active){store.active.note=this.value.trim().slice(0,300);save();}
@@ -2128,7 +2103,7 @@ window.__gateTitle=function(state){
   $('#soundBtn').addEventListener('click',function(){initAudio();beep(true);});
   function renderSoundToggle(){var on=store.soundOn!==false; var b=$('#soundToggle'); b.textContent=T(on?'snd_on':'snd_off'); b.setAttribute('aria-pressed',on?'true':'false'); b.classList.toggle('on',on);}
   $('#soundToggle').addEventListener('click',function(){store.soundOn=store.soundOn===false; save(); renderSoundToggle();});
-  $('#testRunBtn').addEventListener('click',function(){startSession({test:true});});
+  $('#testRunBtn').addEventListener('click',function(){var d=$('#settingsDialog'); if(d&&d.open)d.close(); startSession({test:true});});
   $('#alertGo').addEventListener('click',function(){showTab('chat'); if(window.__openDrawer)window.__openDrawer(); try{$('#chatIn').focus();}catch(e){}});
   document.querySelectorAll('#quickReplies [data-qr]').forEach(function(b){
     b.addEventListener('click',function(){var a=store.active; if(!a||!a.awaiting)return; $('#chatIn').value=T(b.dataset.qr); sendChat();});
@@ -2187,7 +2162,6 @@ window.__gateTitle=function(state){
     else{save(); roomSync(true);}
     renderRoomDuration(); renderRoom();
     if(window.__modeChanged)window.__modeChanged();
-    if(window.__renderPeople)window.__renderPeople();
   }
   var rTok=0;
   async function renderRoom(){
@@ -2270,11 +2244,11 @@ window.__gateTitle=function(state){
         var docs=(snap&&snap.docs)||[];
         docs.forEach(function(d){R.status[d.id]=d.data?d.data():d;});
         if(curTab==='room') renderRoom();
-        updateRoomDot(); if(window.__renderPeople)window.__renderPeople();
+        updateRoomDot();
       },function(){});
       setTimeout(function(){if(!R.ready){R.ready=true;renderRoom();}},10000);
       setInterval(function(){roomSync(true); if(curTab==='room') renderRoom();},60000);
-      startStats(); startRtc(); listenForVoiceInvites(); if(window.__renderPeople)window.__renderPeople();
+      startStats(); startRtc(); listenForVoiceInvites();
     }catch(e){R.failed=true; renderRoom();}
   }
   /* Firebase arka ucu: Firestore'un doc/collection/onSnapshot arayüzü sayfanın beklediğiyle aynı */
@@ -2707,6 +2681,7 @@ window.__gateTitle=function(state){
     memory_remove:"Sil",
     settings_title:"Ayarlar",
     settings_personal:"Kişisel Bilgiler",
+    settings_notifications:"Bildirimler",
     settings_assistants:"Gemler ve Asistanlar",
     settings_teacher:"Hoca Ayarı",
     settings_language:"Dil Ayarı",
@@ -2747,7 +2722,7 @@ window.__gateTitle=function(state){
     onb_title:'Hocanı seç',onb_sub:'Çalışırken seninle masada oturacak karakteri seç ve ona bir isim ver.',lk_prof:'Profesör',lk_lady:'Bilim kadını',lk_young:'Genç mühendis',lk_robot:'Robot',
     onb_cname:'Karakterin adı',onb_myname:'Sana nasıl hitap etsin?',onb_key:'Gemini API anahtarın',onb_keyhelp:'Hocanın yapay zekâsı senin anahtarınla çalışır. Anahtar sadece bu tarayıcıda kalır, kimseyle paylaşılmaz. Ücretsiz anahtar almak için:',
     onb_getkey:'Google AI Studio\'da anahtar oluştur',onb_save:'Kaydet ve başla',onb_skip:'Anahtarsız devam et (hazır cevaplar)',onb_needname:'Karakterine bir isim ver.',char_btn:'🎓 Hocam',
-    f_task:'Şimdi yapılan görev',f_next:'Sıradaki görevlerin',f_people:'Kişiler',f_chat:'💬 Sohbet',me:'Ben',mic_on:'🎙 Mikrofonu aç',mic_off:'🔇 Mikrofonu kapat',mic_no:'🔇 Konuşma izni yok',mic_none:'🔇 Mikrofon yok',mic_err:'Mikrofona erişilemedi, kamera sessiz açıldı. Tarayıcıda bu siteye mikrofon izni ver, Windows Ayarlar > Gizlilik > Mikrofon\'u kontrol et ve kamerayı kapatıp tekrar aç.',tap_sound:'🔊 Sesi aç',wa_share:'📣 Gruba haber ver',wa_nudge_btn:'📣 WhatsApp grubuna haber ver',wa_nudge:'Arkadaşların bilsin, gelip seninle çalışsın.',wa_msg_goal:'📚 {name} şu an Maxwell Hoca çalışma odasında çalışıyor: “{goal}” ({min} dk).\nBirlikte çalışmak isteyen gelsin 👉 {url}',wa_msg:'📚 {name} şu an Maxwell Hoca çalışma odasında çalışıyor ({min} dk).\nBirlikte çalışmak isteyen gelsin 👉 {url}',wa_someone:'Biri',push_title:'🔔 Biri çalışmaya başlayınca haber ver',push_help:'Arkadaşların odada çalışmaya başlayınca telefonuna ya da bilgisayarına bildirim gelir, site kapalı olsa bile.',push_on:'Bildirimleri aç',push_off:'🔔 Açık · Kapat',push_busy:'Açılıyor…',push_ok:'Bildirimler açık. Bu cihaza haber gelecek. Kapatmak için: Ayarlar → Kişisel Bilgi.',push_denied:'Tarayıcı bildirimleri engelledi. Adres çubuğundaki kilit simgesinden bu siteye bildirim izni ver.',push_unsupported:'Bu tarayıcı bildirim desteklemiyor. iPhone\'da önce siteyi Ana Ekrana ekleyip oradan aç.',push_notready:'Bildirimler henüz kurulmadı.',push_err:'Açılamadı: ',push_offmsg:'Bildirimler kapatıldı.',push_test:'Deneme gönder',push_test_sending:'Deneme bildirimi gönderiliyor…',push_test_ok:'Gönderildi. Birkaç saniye içinde bildirim gelmeli.',push_test_wait:'Az önce gönderildi; bir dakika sonra tekrar dene.',push_test_fail:'Gönderilemedi. Bildirimleri kapatıp yeniden aç.',wa_copied:'✓ Mesaj kopyalandı. WhatsApp grubu açılınca mesaj kutusuna yapıştır (bilgisayarda Ctrl+V, telefonda basılı tut › Yapıştır) ve gönder.',wa_copy_fail:'Mesaj otomatik kopyalanamadı. Aşağıdaki mesajı seçip kopyala (Ctrl+C), grupta yapıştır:',wa_copy_again:'Tekrar kopyala',mic_btn_on:'🎙 Mikrofon',mic_btn_off:'🔇 Mikrofonu kapat',
+    f_chat:'💬 Sohbet',me:'Ben',mic_on:'🎙 Mikrofonu aç',mic_off:'🔇 Mikrofonu kapat',mic_no:'🔇 Konuşma izni yok',mic_none:'🔇 Mikrofon yok',mic_err:'Mikrofona erişilemedi, kamera sessiz açıldı. Tarayıcıda bu siteye mikrofon izni ver, Windows Ayarlar > Gizlilik > Mikrofon\'u kontrol et ve kamerayı kapatıp tekrar aç.',tap_sound:'🔊 Sesi aç',wa_share:'📣 Gruba haber ver',wa_msg_goal:'📚 {name} şu an Maxwell Hoca çalışma odasında çalışıyor: “{goal}” ({min} dk).\nBirlikte çalışmak isteyen gelsin 👉 {url}',wa_msg:'📚 {name} şu an Maxwell Hoca çalışma odasında çalışıyor ({min} dk).\nBirlikte çalışmak isteyen gelsin 👉 {url}',wa_someone:'Biri',push_title:'🔔 Biri çalışmaya başlayınca haber ver',push_help:'Arkadaşların odada çalışmaya başlayınca telefonuna ya da bilgisayarına bildirim gelir, site kapalı olsa bile.',push_on:'Bildirimleri aç',push_off:'🔔 Açık · Kapat',push_busy:'Açılıyor…',push_ok:'Bildirimler açık. Bu cihaza haber gelecek. Kapatmak için: Ayarlar → Kişisel Bilgi.',push_denied:'Tarayıcı bildirimleri engelledi. Adres çubuğundaki kilit simgesinden bu siteye bildirim izni ver.',push_unsupported:'Bu tarayıcı bildirim desteklemiyor. iPhone\'da önce siteyi Ana Ekrana ekleyip oradan aç.',push_notready:'Bildirimler henüz kurulmadı.',push_err:'Açılamadı: ',push_offmsg:'Bildirimler kapatıldı.',push_test:'Deneme gönder',push_test_sending:'Deneme bildirimi gönderiliyor…',push_test_ok:'Gönderildi. Birkaç saniye içinde bildirim gelmeli.',push_test_wait:'Az önce gönderildi; bir dakika sonra tekrar dene.',push_test_fail:'Gönderilemedi. Bildirimleri kapatıp yeniden aç.',wa_copied:'✓ Mesaj kopyalandı. WhatsApp grubu açılınca mesaj kutusuna yapıştır (bilgisayarda Ctrl+V, telefonda basılı tut › Yapıştır) ve gönder.',wa_copy_fail:'Mesaj otomatik kopyalanamadı. Aşağıdaki mesajı seçip kopyala (Ctrl+C), grupta yapıştır:',wa_copy_again:'Tekrar kopyala',mic_btn_on:'🎙 Mikrofon',mic_btn_off:'🔇 Mikrofonu kapat',
     mic_allow:'🎙 Konuşma izni ver',mic_revoke:'🔇 Sustur',mute_all:'Herkesi sustur',cam_hint:'Kameranı açınca odadakiler seni görür.',cam_solo:'Yalnız moddasın: kameranı sadece sen görürsün.',vid_fail:'bağlantı kurulamadı',vid_wait:'bağlanıyor…',lang_name:'Türkçe',close:'Kapat'},
    en:{wa_invite_title:"WhatsApp study community",wa_invite_help:"Select “I joined” after joining the community.",wa_join:"Join the WhatsApp community",wa_confirm:"I joined",wa_error:"Could not save. Try again.",g_intro:'Write your goal, study quietly with Maxwell Hoca, and share your progress when time is up.',plan_h:'Study plan',snd_h:'Sound and alert test',
     snd_hint:'When time is up a sound plays and an alert appears on screen and in the tab title. The visual alert works with sound off too. The page can stay in a background tab.',
@@ -2815,6 +2790,7 @@ window.__gateTitle=function(state){
     memory_remove:"Remove",
     settings_title:"Settings",
     settings_personal:"Personal Information",
+    settings_notifications:"Notifications",
     settings_assistants:"Gems and Assistants",
     settings_teacher:"Teacher Settings",
     settings_language:"Language",
@@ -2855,7 +2831,7 @@ window.__gateTitle=function(state){
     onb_title:'Choose your teacher',onb_sub:'Pick the character who will sit at the desk with you while you study, and give them a name.',lk_prof:'Professor',lk_lady:'Scientist',lk_young:'Young engineer',lk_robot:'Robot',
     onb_cname:'Character name',onb_myname:'What should they call you?',onb_key:'Your Gemini API key',onb_keyhelp:'Your teacher\'s AI runs on your own key. It stays only in this browser and is never shared. Get a free key:',
     onb_getkey:'Create a key in Google AI Studio',onb_save:'Save and start',onb_skip:'Continue without a key (canned replies)',onb_needname:'Give your character a name.',char_btn:'🎓 My teacher',
-    f_task:'Current task',f_next:'Your next tasks',f_people:'People',f_chat:'💬 Chat',me:'Me',mic_on:'🎙 Unmute',mic_off:'🔇 Mute',mic_no:'🔇 No permission to speak',mic_none:'🔇 No microphone',mic_err:'Could not access the microphone, so the camera started muted. Allow microphone access for this site in the browser and in Windows Settings > Privacy > Microphone, then turn the camera off and on again.',tap_sound:'🔊 Turn on sound',wa_share:'📣 Tell the group',wa_nudge_btn:'📣 Tell the WhatsApp group',wa_nudge:'Let your friends know so they can come and study with you.',wa_msg_goal:'📚 {name} is studying in the Maxwell Hoca study room now: “{goal}” ({min} min).\nWant to study together? Join here 👉 {url}',wa_msg:'📚 {name} is studying in the Maxwell Hoca study room now ({min} min).\nWant to study together? Join here 👉 {url}',wa_someone:'Someone',push_title:'🔔 Tell me when someone starts studying',push_help:'When friends start studying in the room, you get a notification on your phone or computer, even if the site is closed.',push_on:'Turn on notifications',push_off:'🔔 On · Turn off',push_busy:'Turning on…',push_ok:'Notifications are on for this device. To turn off: Settings → Personal.',push_denied:'The browser blocked notifications. Allow them for this site from the lock icon in the address bar.',push_unsupported:'This browser does not support notifications. On iPhone, add the site to the Home Screen first and open it from there.',push_notready:'Notifications are not set up yet.',push_err:'Could not turn on: ',push_offmsg:'Notifications turned off.',push_test:'Send test',push_test_sending:'Sending a test notification…',push_test_ok:'Sent. A notification should arrive in a few seconds.',push_test_wait:'Just sent one; try again in a minute.',push_test_fail:'Could not send. Turn notifications off and on again.',wa_copied:'✓ Message copied. When the WhatsApp group opens, paste it into the message box (Ctrl+V on a computer, long-press › Paste on a phone) and send.',wa_copy_fail:'The message could not be copied automatically. Select and copy it below (Ctrl+C), then paste it in the group:',wa_copy_again:'Copy again',mic_btn_on:'🎙 Microphone',mic_btn_off:'🔇 Mute',
+    f_chat:'💬 Chat',me:'Me',mic_on:'🎙 Unmute',mic_off:'🔇 Mute',mic_no:'🔇 No permission to speak',mic_none:'🔇 No microphone',mic_err:'Could not access the microphone, so the camera started muted. Allow microphone access for this site in the browser and in Windows Settings > Privacy > Microphone, then turn the camera off and on again.',tap_sound:'🔊 Turn on sound',wa_share:'📣 Tell the group',wa_msg_goal:'📚 {name} is studying in the Maxwell Hoca study room now: “{goal}” ({min} min).\nWant to study together? Join here 👉 {url}',wa_msg:'📚 {name} is studying in the Maxwell Hoca study room now ({min} min).\nWant to study together? Join here 👉 {url}',wa_someone:'Someone',push_title:'🔔 Tell me when someone starts studying',push_help:'When friends start studying in the room, you get a notification on your phone or computer, even if the site is closed.',push_on:'Turn on notifications',push_off:'🔔 On · Turn off',push_busy:'Turning on…',push_ok:'Notifications are on for this device. To turn off: Settings → Personal.',push_denied:'The browser blocked notifications. Allow them for this site from the lock icon in the address bar.',push_unsupported:'This browser does not support notifications. On iPhone, add the site to the Home Screen first and open it from there.',push_notready:'Notifications are not set up yet.',push_err:'Could not turn on: ',push_offmsg:'Notifications turned off.',push_test:'Send test',push_test_sending:'Sending a test notification…',push_test_ok:'Sent. A notification should arrive in a few seconds.',push_test_wait:'Just sent one; try again in a minute.',push_test_fail:'Could not send. Turn notifications off and on again.',wa_copied:'✓ Message copied. When the WhatsApp group opens, paste it into the message box (Ctrl+V on a computer, long-press › Paste on a phone) and send.',wa_copy_fail:'The message could not be copied automatically. Select and copy it below (Ctrl+C), then paste it in the group:',wa_copy_again:'Copy again',mic_btn_on:'🎙 Microphone',mic_btn_off:'🔇 Mute',
     mic_allow:'🎙 Allow to speak',mic_revoke:'🔇 Mute them',mute_all:'Mute everyone',cam_hint:'Turn on your camera so the room can see you.',cam_solo:'Solo mode: only you see your camera.',vid_fail:'could not connect',vid_wait:'connecting…',lang_name:'English',close:'Close'},
    ar:{wa_invite_title:"مجتمع الدراسة على واتساب",wa_invite_help:"اضغط على «انضممت» بعد الانضمام إلى المجتمع.",wa_join:"انضم إلى مجتمع واتساب",wa_confirm:"انضممت",wa_error:"تعذّر الحفظ. حاول مرة أخرى.",g_intro:'اكتب هدفك، وادرس بهدوء مع Maxwell Hoca، وشارك تقدّمك عندما ينتهي الوقت.',plan_h:'خطة الدراسة',snd_h:'اختبار الصوت والتنبيه',
     snd_hint:'عند انتهاء الوقت يُصدر صوت ويظهر تنبيه على الشاشة وفي عنوان التبويب. التنبيه المرئي يعمل والصوت مغلق أيضاً. يمكن أن تبقى الصفحة في تبويب خلفي.',
@@ -2923,6 +2899,7 @@ window.__gateTitle=function(state){
     memory_remove:"حذف",
     settings_title:"الإعدادات",
     settings_personal:"المعلومات الشخصية",
+    settings_notifications:"الإشعارات",
     settings_assistants:"أدوات Gem والمساعدون",
     settings_teacher:"إعدادات المعلّم",
     settings_language:"اللغة",
@@ -2963,7 +2940,7 @@ window.__gateTitle=function(state){
     onb_title:'اختر أستاذك',onb_sub:'اختر الشخصية التي ستجلس معك على المكتب أثناء الدراسة وأعطها اسماً.',lk_prof:'البروفيسور',lk_lady:'العالِمة',lk_young:'المهندس الشاب',lk_robot:'روبوت',
     onb_cname:'اسم الشخصية',onb_myname:'بماذا يناديك؟',onb_key:'مفتاح Gemini API الخاص بك',onb_keyhelp:'يعمل ذكاء أستاذك بمفتاحك الخاص. يبقى في هذا المتصفح فقط ولا يُشارك مع أحد. احصل على مفتاح مجاني:',
     onb_getkey:'أنشئ مفتاحاً في Google AI Studio',onb_save:'احفظ وابدأ',onb_skip:'تابع بدون مفتاح (ردود جاهزة)',onb_needname:'أعطِ شخصيتك اسماً.',char_btn:'🎓 أستاذي',
-    f_task:'المهمة الحالية',f_next:'مهامك التالية',f_people:'الأشخاص',f_chat:'💬 المحادثة',me:'أنا',mic_on:'🎙 تشغيل الميكروفون',mic_off:'🔇 كتم الميكروفون',mic_no:'🔇 لا إذن بالتحدث',mic_none:'🔇 لا يوجد ميكروفون',mic_err:'تعذّر الوصول إلى الميكروفون فبدأت الكاميرا بدون صوت. اسمح للموقع باستخدام الميكروفون في المتصفح وفي إعدادات ويندوز > الخصوصية > الميكروفون، ثم أطفئ الكاميرا وشغّلها مجدداً.',tap_sound:'🔊 تشغيل الصوت',wa_share:'📣 أخبر المجموعة',wa_nudge_btn:'📣 أخبر مجموعة واتساب',wa_nudge:'أخبر أصدقاءك ليأتوا ويدرسوا معك.',wa_msg_goal:'📚 {name} يدرس الآن في غرفة الدراسة "الأستاذ ماكسويل": “{goal}” ({min} دقيقة).\nمن يريد الدراسة معاً فليأتِ 👉 {url}',wa_msg:'📚 {name} يدرس الآن في غرفة الدراسة "الأستاذ ماكسويل" ({min} دقيقة).\nمن يريد الدراسة معاً فليأتِ 👉 {url}',wa_someone:'أحدهم',push_title:'🔔 أعلمني عندما يبدأ أحدهم الدراسة',push_help:'عندما يبدأ أصدقاؤك الدراسة في الغرفة يصلك إشعار على هاتفك أو حاسوبك حتى لو كان الموقع مغلقاً.',push_on:'تفعيل الإشعارات',push_off:'🔔 مفعّلة · إيقاف',push_busy:'جارٍ التفعيل…',push_ok:'الإشعارات مفعّلة على هذا الجهاز. لإيقافها: الإعدادات ← المعلومات الشخصية.',push_denied:'المتصفح حظر الإشعارات. اسمح بها لهذا الموقع من رمز القفل في شريط العنوان.',push_unsupported:'هذا المتصفح لا يدعم الإشعارات. على iPhone أضف الموقع إلى الشاشة الرئيسية أولاً وافتحه من هناك.',push_notready:'الإشعارات غير مهيأة بعد.',push_err:'تعذّر التفعيل: ',push_offmsg:'تم إيقاف الإشعارات.',push_test:'إرسال تجربة',push_test_sending:'جارٍ إرسال إشعار تجريبي…',push_test_ok:'تم الإرسال. يجب أن يصل الإشعار خلال ثوانٍ.',push_test_wait:'أُرسل للتو؛ حاول بعد دقيقة.',push_test_fail:'تعذّر الإرسال. أوقف الإشعارات ثم فعّلها مجدداً.',wa_copied:'✓ تم نسخ الرسالة. عندما تُفتح مجموعة واتساب الصقها في خانة الرسالة (Ctrl+V على الحاسوب، أو اضغط مطولاً › لصق على الهاتف) ثم أرسلها.',wa_copy_fail:'تعذّر نسخ الرسالة تلقائياً. حدّدها وانسخها من الأسفل (Ctrl+C) ثم الصقها في المجموعة:',wa_copy_again:'انسخ مجدداً',mic_btn_on:'🎙 الميكروفون',mic_btn_off:'🔇 كتم',
+    f_chat:'💬 المحادثة',me:'أنا',mic_on:'🎙 تشغيل الميكروفون',mic_off:'🔇 كتم الميكروفون',mic_no:'🔇 لا إذن بالتحدث',mic_none:'🔇 لا يوجد ميكروفون',mic_err:'تعذّر الوصول إلى الميكروفون فبدأت الكاميرا بدون صوت. اسمح للموقع باستخدام الميكروفون في المتصفح وفي إعدادات ويندوز > الخصوصية > الميكروفون، ثم أطفئ الكاميرا وشغّلها مجدداً.',tap_sound:'🔊 تشغيل الصوت',wa_share:'📣 أخبر المجموعة',wa_msg_goal:'📚 {name} يدرس الآن في غرفة الدراسة "الأستاذ ماكسويل": “{goal}” ({min} دقيقة).\nمن يريد الدراسة معاً فليأتِ 👉 {url}',wa_msg:'📚 {name} يدرس الآن في غرفة الدراسة "الأستاذ ماكسويل" ({min} دقيقة).\nمن يريد الدراسة معاً فليأتِ 👉 {url}',wa_someone:'أحدهم',push_title:'🔔 أعلمني عندما يبدأ أحدهم الدراسة',push_help:'عندما يبدأ أصدقاؤك الدراسة في الغرفة يصلك إشعار على هاتفك أو حاسوبك حتى لو كان الموقع مغلقاً.',push_on:'تفعيل الإشعارات',push_off:'🔔 مفعّلة · إيقاف',push_busy:'جارٍ التفعيل…',push_ok:'الإشعارات مفعّلة على هذا الجهاز. لإيقافها: الإعدادات ← المعلومات الشخصية.',push_denied:'المتصفح حظر الإشعارات. اسمح بها لهذا الموقع من رمز القفل في شريط العنوان.',push_unsupported:'هذا المتصفح لا يدعم الإشعارات. على iPhone أضف الموقع إلى الشاشة الرئيسية أولاً وافتحه من هناك.',push_notready:'الإشعارات غير مهيأة بعد.',push_err:'تعذّر التفعيل: ',push_offmsg:'تم إيقاف الإشعارات.',push_test:'إرسال تجربة',push_test_sending:'جارٍ إرسال إشعار تجريبي…',push_test_ok:'تم الإرسال. يجب أن يصل الإشعار خلال ثوانٍ.',push_test_wait:'أُرسل للتو؛ حاول بعد دقيقة.',push_test_fail:'تعذّر الإرسال. أوقف الإشعارات ثم فعّلها مجدداً.',wa_copied:'✓ تم نسخ الرسالة. عندما تُفتح مجموعة واتساب الصقها في خانة الرسالة (Ctrl+V على الحاسوب، أو اضغط مطولاً › لصق على الهاتف) ثم أرسلها.',wa_copy_fail:'تعذّر نسخ الرسالة تلقائياً. حدّدها وانسخها من الأسفل (Ctrl+C) ثم الصقها في المجموعة:',wa_copy_again:'انسخ مجدداً',mic_btn_on:'🎙 الميكروفون',mic_btn_off:'🔇 كتم',
     mic_allow:'🎙 اسمح بالتحدث',mic_revoke:'🔇 كتم',mute_all:'كتم الجميع',cam_hint:'شغّل الكاميرا ليراك من في الغرفة.',cam_solo:'وضع منفرد: أنت فقط ترى الكاميرا.',vid_fail:'تعذّر الاتصال',vid_wait:'جارٍ الاتصال…',lang_name:'العربية',close:'إغلاق'}
   };
   function T(k,v){var s=(L[LANG]&&L[LANG][k]!==undefined)?L[LANG][k]:L.tr[k]; if(s===undefined)return k; if(typeof s!=='string')return s; v=v||{}; if(s.indexOf('{cn}')>=0&&v.cn===undefined)v.cn=CN(); return s.replace(/\{(\w+)\}/g,function(m,n){return v[n]!==undefined?v[n]:m;});}
@@ -2979,7 +2956,7 @@ window.__gateTitle=function(state){
     ['label[for=gKey]','lbl_key'],['#gTest','btn_test'],['#startBtn','btn_start'],['#soundBtn','btn_sound'],['#pipBtn','btn_pip'],['#endBtn','btn_end'],['#tabChat','tab_chat'],
     ['#chatForm button[type=submit]','btn_send'],['#chatIn','ph_chat','ph'],['#chatClear','btn_clear'],['#taskIn','ph_task','ph'],['#taskClear','btn_task_clear'],
     ['#modeSeg [data-m=yalniz]','mode_solo'],['#modeSeg [data-m=oda]','mode_room'],['#gateLogin','g_login_btn'],['#gateReq','g_req_btn'],['#gateOut','g_out'],['#gLogout','g_out'],
-    ['#bub1','bub1'],['#bub2','bub2'],['#chatFab','f_chat'],['#drawerClose','close'],['#fTaskH','f_task'],['#fNextH','f_next'],['#fPeopleH','f_people'],
+    ['#bub1','bub1'],['#bub2','bub2'],['#chatFab','f_chat'],['#drawerClose','close'],
     ['#onbTitle','onb_title'],['#onbSub','onb_sub'],['#onbCNameL','onb_cname'],['#onbMeL','onb_myname'],['#onbKeyL','onb_key'],['#onbHelp','onb_keyhelp'],['#onbGet','onb_getkey'],['#onbSave','onb_save'],['#onbSkip','onb_skip'],
     ['#gateIntro','g_intro'],['#planH','plan_h'],['#soundTestH','snd_h'],['#soundTestHint','snd_hint'],['#testRunBtn','btn_test_run'],['#alertGo','alert_go'],
     ['#quickReplies [data-qr=qr_done]','qr_done'],['#quickReplies [data-qr=qr_cont]','qr_cont'],['#quickReplies [data-qr=qr_stuck]','qr_stuck']];
@@ -3192,7 +3169,7 @@ window.__gateTitle=function(state){
     R.db.collection('stats').onSnapshot(function(snap){
       SS.all={}; (snap.docs||[]).forEach(function(d){SS.all[d.id]=d.data()||{};});
       if(SS.all[R.me]&&SS.all[R.me].days) SS.remote=SS.all[R.me].days;
-      renderPeople(); if(curTab==='room')renderRoom();
+      if(curTab==='room')renderRoom();
     },function(){});
     statsPush(true);
     setInterval(function(){statsPush(!!store.active);},60000);
@@ -3213,47 +3190,16 @@ window.__gateTitle=function(state){
       F.sceneHome.insertBefore($('#sceneCard'),F.sceneNext); F.runHome.appendChild($('#run'));
       $('#focusWrap').hidden=true; closeDrawer();
     }
-    if(F.on){renderFTask(); renderPeople(); V.render();}
+    if(F.on){V.render();}
   }
   window.__layout=layout;
-  function renderFTask(){
-    var a=store.active; if(!a)return;
-    $('#fTaskTxt').textContent=a.intent;
-    var ul=$('#fNext'); ul.innerHTML='';
-    (store.tasks||[]).filter(function(t){return !t.done;}).slice(0,4).forEach(function(t){var li=document.createElement('li');li.textContent=t.text;ul.appendChild(li);});
-    $('#fNextH').hidden=!ul.children.length;
-  }
-  window.__renderFocusTasks=renderFTask;
   function openDrawer(){$('#chatCol').classList.add('open');}
   function closeDrawer(){$('#chatCol').classList.remove('open');}
   window.__openDrawer=function(){if(F.on)openDrawer();};
   $('#chatFab').addEventListener('click',function(){ if($('#chatCol').classList.contains('open'))closeDrawer(); else {openDrawer(); showTab('chat');} });
   $('#drawerClose').addEventListener('click',closeDrawer);
-  var pCache={};
-  async function renderPeople(){
-    var box=$('#fPeople'); if(!box||!F.on)return;
-    var ids=[]; if(R.me)ids.push(R.me); (R.members||[]).forEach(function(id){if(ids.indexOf(id)<0)ids.push(id);});
-    if(!R.me){box.innerHTML='<div class="mut small">—</div>';return;}
-    try{var ps=await R.user.profiles(ids); Object.keys(ps||{}).forEach(function(k){pCache[k]=ps[k];});}catch(e){}
-    box.innerHTML='';
-    ids.forEach(function(id){
-      var p=pCache[id]||{}, st=R.status[id]||{state:'kapali'}, key=st.state||'kapali';
-      if((key==='calisiyor'||key==='soru'||key==='mola')&&Date.now()-(st.updatedAt||0)>3*60000)key='kapali';
-      if(id===R.me&&store.active)key=store.active.awaiting?'soru':(store.active.pausedAt?'mola':(mode()==='oda'?'calisiyor':'kapali'));
-      var row=document.createElement('div'); row.className='pp';
-      var nm=document.createElement('b'); nm.textContent=(id===R.me?T('me'):((p.name||'').split(' ')[0]||'—'));
-      var sp=document.createElement('span'); sp.className='st '+((ST[key]||ST.kapali)[1]); sp.textContent=stLabel(key);
-      var h=document.createElement('div'); h.className='mut small'; h.textContent=hrsLine(id);
-      var top=document.createElement('div'); top.className='row'; top.style.justifyContent='space-between'; top.style.flexWrap='nowrap'; top.appendChild(nm); top.appendChild(sp);
-      row.appendChild(top); row.appendChild(h);
-      if(mode()==='oda'&&id!==R.me&&!P.members[id]){
-        row.appendChild(voiceButton(T('voice_invite'),function(){inviteVoice(id);}));
-      }
-      box.appendChild(row);
-    });
-  }
-  window.__renderPeople=renderPeople;
-  setInterval(function(){if(F.on){renderPeople();renderFTask();}},30000);
+  // Odadaki kişilerin durumu, süreleri ve özel konuşma daveti tek listede (Oda paneli) durur; açıkken zamanı güncel tut.
+  setInterval(function(){if(F.on&&curTab==='room')renderRoom();},30000);
 
   /* ==== GÖRÜNTÜLÜ ODA (WebRTC, Firestore ile eşleşme) ==== */
   var ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
@@ -3593,7 +3539,7 @@ window.__gateTitle=function(state){
       if(!data||data.members[R.me]!==token){resetPrivateVoice();return;}
       P.members=data.members;P.expires=data.expires;
       getVoiceNames(Object.keys(P.members));
-      syncPrivatePeers();renderPrivateVoice();V.render();renderPeople();renderRoom();
+      syncPrivatePeers();renderPrivateVoice();V.render();renderRoom();
     },function(){if(P.group===group&&P.token===token){resetPrivateVoice();voiceNotice('voice_error');}});
     renderPrivateVoice();renderRoom();
   }
@@ -3603,7 +3549,7 @@ window.__gateTitle=function(state){
     P.group=null;P.members={};P.message='';P.muted=false;
     P.peers.forEach(closePrivatePeer);P.peers.clear();
     if(P.stream)P.stream.getTracks().forEach(function(t){t.stop();});
-    P.stream=null;V.micOn=false;applyMic();renderPrivateVoice();renderRoom();renderPeople();
+    P.stream=null;V.micOn=false;applyMic();renderPrivateVoice();renderRoom();
     document.querySelectorAll('#vids video:not(.mine)').forEach(function(x){if(x.dataset.needTap!=='1'){x.muted=false;x.play().catch(function(){});}});
   }
   function leavePrivateVoice(){
@@ -3710,7 +3656,7 @@ window.__gateTitle=function(state){
     Promise.all(Array.from(P.peers.values(),function(p){return p.audio.play();})).then(function(){voiceNotice('voice_joined');}).catch(function(){voiceNotice('voice_play_required');});
   });
 
-  window.__langHooks=[function(){renderSoundToggle();renderAlert();renderPrivateVoice();renderRoomDuration();camLabel();micLabel();V.render();renderPeople();try{renderRoom();}catch(e){} try{updateRoomDot();}catch(e){} try{animScene();}catch(e){}}];
+  window.__langHooks=[function(){renderSoundToggle();renderAlert();renderPrivateVoice();renderRoomDuration();camLabel();micLabel();V.render();try{renderRoom();}catch(e){} try{updateRoomDot();}catch(e){} try{animScene();}catch(e){}}];
 
   $('#roomDuration').value=store.roomDuration; applyLook(); show(); startTicker(); setInterval(animScene,450); initSample(); updateBadge(); initRoom();
 })();
@@ -3808,6 +3754,8 @@ window.__gateTitle=function(state){
   var sd=$('#settingsDialog'); if(sd)sd.addEventListener('close',function(){mark(nav.dataset.prev&&nav.dataset.prev!=='settings'?nav.dataset.prev:(focusMode()?'focus':'home'));});
   new MutationObserver(function(){ if(focusMode()&&last==='home')mark('focus'); if(!focusMode()&&last==='focus')mark('home'); }).observe(document.body,{attributes:true,attributeFilter:['class']});
   new MutationObserver(lang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  // Okunmamış Maxwell mesajı rozeti (gizli sekme düğmesinden menüye ve Sohbet düğmesine)
+  var tc=$('#tabChat'); if(tc)new MutationObserver(function(){var d=tc.classList.contains('dot'); var cb=$('#chatFab'),nb=nav.querySelector('[data-nav=chat]'); if(cb)cb.classList.toggle('dot',d); if(nb)nb.classList.toggle('dot',d);}).observe(tc,{attributes:true,attributeFilter:['class']});
   lang();
 })();
 </script>
