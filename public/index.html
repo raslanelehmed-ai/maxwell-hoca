@@ -689,6 +689,16 @@
     #tasksCard #taskList li{flex-wrap:wrap}
     #tasksCard #taskList li .tt{flex:1 1 60%}
   }
+  /* Oda modu: odadakiler resmin hemen altında, yatay */
+  #memStrip{display:none;background:#153328;border-top:1px solid #ffffff14;padding:10px 12px}
+  body[data-mode="oda"] #memStrip:has(.mem){display:block}
+  #memStrip #memList{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+  #memStrip .mem{margin:0;padding:7px 11px;gap:9px;flex:none;flex-wrap:nowrap;white-space:nowrap;background:#1b3d30;border-color:#ffffff1f;color:#f1efe4}
+  #memStrip .mem .av{width:30px;height:30px;font-size:.85rem}
+  #memStrip .mem .mut{color:#b9cbbd}
+  #memStrip .mem b{font-size:.88rem}
+  #memStrip .mem .chip,#memStrip .mem button{padding:5px 10px;font-size:.78rem}
+  #memStrip p{margin:0;color:#b9cbbd}
 </style>
 <script>
 /* ==== SİTE AYARLARI (Firebase konsolundan kopyalanan değerler) ==== */
@@ -1232,6 +1242,7 @@ window.__gateTitle=function(state){
             </g>
           </svg>
           <div id="status">Maxwell: makaleyi yazıyor…</div>
+          <div id="memStrip"><div id="memList"></div></div>
       </div>
 
       <section id="mobileTasks"><h2 id="mtHead">Bugünün görevleri</h2><ul id="mobileTaskList"></ul></section>
@@ -1363,7 +1374,6 @@ window.__gateTitle=function(state){
             <div class="push-btns"><button type="button" id="pushToggle" class="chip">Bildirimleri aç</button><button type="button" id="pushTest" class="chip" hidden>Deneme gönder</button></div>
             <p class="mut small" id="pushStatus" role="status"></p>
           </div>
-          <div id="memList"></div>
           <div id="ownerBox" hidden></div>
         </div>
         <div id="authBox" style="margin-top:14px" hidden>
@@ -2404,6 +2414,7 @@ window.__gateTitle=function(state){
   var rTok=0;
   async function renderRoom(){
     var tok=++rTok; updateRoomDot();
+    document.body.dataset.mode=mode();
     $('#modeSeg').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.m===mode());});
     var oda=mode()==='oda';
     $('#modeHint').textContent=oda?T('hint_room'):T('hint_solo');
@@ -2766,7 +2777,7 @@ window.__gateTitle=function(state){
     var b=$('#pushToggle'); b.textContent=PUSH.busy?T('push_busy'):(on?T('push_off'):T('push_on')); b.setAttribute('aria-pressed',on?'true':'false'); b.disabled=PUSH.busy;
     var tb=$('#pushTest'); if(tb){tb.hidden=!on; tb.textContent=T('push_test');}
     // Açıkken oda ekranında durmasın: Ayarlar > Kişisel Bilgi'ye taşı
-    var home=$('#memList'), set=$('#panelPersonal'), away=on&&Date.now()>(PUSH.stay||0)&&set;
+    var home=$('#ownerBox'), set=$('#panelPersonal'), away=on&&Date.now()>(PUSH.stay||0)&&set;
     if(away&&box.parentNode!==set){ set.appendChild(box); box.classList.add('in-settings'); }
     else if(!away&&home&&box.nextElementSibling!==home){ home.parentNode.insertBefore(box,home); box.classList.remove('in-settings'); }
     if(away) box.hidden=!(R.ready&&R.me&&apiBase());
