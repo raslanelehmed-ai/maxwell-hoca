@@ -321,7 +321,6 @@
   .vbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;font-size:12px}
   .vbar .chip{padding:4px 8px;font-size:11px}
   body.focus main>h1,body.focus main>.sub{display:none}
-  body.focus .grid>.col:first-child{display:none}
   body.focus #run .card{margin-bottom:0}
   body.focus #camwrap{display:none!important}
   #chatFab{display:none}
@@ -357,22 +356,6 @@
 
   a.chip{display:inline-flex;align-items:center;padding:6px 12px;font-size:13px;border:1px solid var(--line);border-radius:999px;background:var(--button);color:var(--text);text-decoration:none}
   a.chip:hover{border-color:var(--acc)}
-  @media(min-width:900px){
-    main{max-width:1240px}
-    .grid>.col:first-child{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:16px;align-items:start}
-    .grid>.col:first-child>#sceneCard{grid-column:1;grid-row:1 / span 4}
-    .grid>.col:first-child>#setup{grid-column:2;grid-row:1}
-  }
-  @media(max-width:899px){
-    body.focus #focusWrap{display:flex;flex-direction:column}
-    body.focus #whatsappInvite{display:none}
-    body.focus #fClock{order:-1;position:sticky;top:0;z-index:5;margin-bottom:10px}
-    body.focus #fClock #run>.card{padding:12px 14px;gap:8px}
-    body.focus #fClock #rClock{font-size:34px}
-    body.focus #fClock #run .row{gap:6px}
-    body.focus #fClock #run .row button{padding:6px 10px;font-size:13px}
-    body.focus #fClock #run details,body.focus #fClock #run .bar+.mut{display:none}
-  }
   /* ===== Maket V2: kronometre kartı ve giriş sayfası ===== */
   :root{--timer:#1c302d;--timer-line:#405752;--timer-text:#fff8e8;--timer-ring:#455b51}
   :root[data-lighting="day"]{--timer:#143f32;--timer-line:#102d22}
@@ -530,6 +513,182 @@
   #pushToggle[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
   #pushBox.in-settings{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
   .push-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+  /* ===== Maket V2: sayfa düzeni (üst çubuk, ana ekran, oda, görevler, sohbet paneli) ===== */
+  :root{--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--orange:#f0ae7e;--orange-l:#f5b48e;--green:#385846;--mint:#263f37;
+    --appbar:#182636;--tcard:#1c302d;--tline:#405752;--track:#455b51;--ring:#e7ad83;--hover:#2a3a4b;--okfg:#b7e0b5;--okbd:#486957;--avfg:#f6cfad;--herocard:#1c302d;
+    --bg:#101823;--card:#172331;--line:#354558;--text:#f5edda;--mut:#c0c9d3;--side:#141f2b;--side-line:#354558;--field:#1c2a38;--button:#1c2a38;--selected:#344e48;--avatar:#533c34}
+  :root[data-lighting="day"]{--orange:#a94726;--green:#143f32;--mint:#dfeee1;--appbar:#f8f6ee;--tcard:#e7eee2;--tline:#c5d1c5;--track:#ccd8cb;--ring:#143f32;
+    --hover:#e2e6da;--okfg:#1c593c;--okbd:#d4e7d7;--avfg:#71391d;--herocard:#e5eee0;--selected:#e2e6da}
+  body{font-family:var(--sans)}
+  main{max-width:none!important;padding:0 0 60px!important}
+  body.focus main{max-width:none!important;padding:0 0 60px!important}
+  main>:not(#appbar){width:calc(100% - 2*clamp(15px,2.85vw,42px));max-width:1540px;margin-inline:auto}
+  .av{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:8px;background:var(--avatar);color:var(--avfg);font:750 .84rem var(--sans)}
+
+  /* yan menü */
+  #sideNav{width:212px;padding:20px 12px 15px;gap:30px}
+  body{padding-inline-start:212px}
+  #sideNav .brand{font:760 1rem/1.18 var(--sans);letter-spacing:-.015em;gap:11px;padding:0 5px;white-space:nowrap}
+  #sideNav .brand small{display:block;font-weight:500;margin-top:4px;font-size:.73rem;letter-spacing:0;color:var(--mut)}
+  #sideNav nav button{padding:10px;min-height:43px;font-size:.9rem;font-weight:580;color:var(--mut);border:1px solid transparent;background:none}
+  #sideNav nav button:hover{background:var(--selected);border-color:transparent}
+  #sideNav nav button[aria-current="page"]{background:var(--green);color:#fffaf0;border-color:var(--green);font-weight:580}
+  #sideNav nav button[aria-current="page"] svg{color:var(--orange-l)}
+  #sideNav .account{margin-top:auto;border-top:1px solid var(--line);padding:12px 2px 0;display:flex;align-items:center;gap:9px}
+  #sideNav .account strong{display:block;font-size:.9rem}
+  #sideNav .account small{display:block;font-size:.8rem;color:var(--mut)}
+  :root[data-nav-collapsed] body{padding-inline-start:0!important}
+
+  /* üst çubuk */
+  #appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:63px;width:100%!important;max-width:none!important;margin:0!important;
+    padding-inline:clamp(15px,2.85vw,42px);border-bottom:1px solid var(--line);background:var(--appbar);box-sizing:border-box}
+  #appbar .ab-start,#appbar .ab-end{display:flex;align-items:center;gap:12px}
+  #crumb{font-weight:650}
+  #appbar #sideNavToggle{position:static!important;inset:auto!important;display:none;width:38px;height:34px;padding:0;place-items:center;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--text)}
+  @media(min-width:900px){#appbar #sideNavToggle{display:grid!important}}
+  .ab-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid var(--okbd);border-radius:7px;background:var(--mint);color:var(--okfg);font-size:.8rem;white-space:nowrap}
+  .ab-pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+
+  /* sayfa başlığı */
+  #pageHead{display:flex;justify-content:space-between;align-items:end;gap:16px;padding:clamp(22px,2.7vw,40px) 0 20px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  #pageHead h1{font:400 clamp(2.65rem,4.2vw,4.5rem)/.99 var(--serif);letter-spacing:-.06em;margin:0}
+  #pageHead .sub{margin:8px 0 0;color:var(--mut);font-size:15px}
+  [dir=rtl] #pageHead h1{letter-spacing:0}
+  .pbtn{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:39px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:7px 12px;font:700 .87rem var(--sans);cursor:pointer}
+  .pbtn:hover{border-color:var(--mut)}
+  .pbtn.pri{background:var(--green);border-color:var(--green);color:#fffdf6}
+  .pbtn.light{background:#eff3e5;border-color:#eff3e5;color:#164032}
+  .pbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+  /* sayfa görünürlükleri */
+  body:not([data-page="home"]) #homeDash,body:not([data-page="home"]) #whatsappInvite{display:none}
+  body[data-page="home"] .grid>.col:first-child>*,body[data-page="home"] #focusWrap{display:none!important}
+  body:not([data-page="room"]) #roomCard,body:not([data-page="tasks"]) #tasksCard,body:not([data-page="tasks"]) #taskProg{display:none!important}
+  body[data-page="tasks"] .grid>.col:first-child>:not(#tasksCard):not(#taskProg),body[data-page="tasks"] #focusWrap{display:none!important}
+  body[data-page="focus"] #mobileTasks:not(.x){}
+  .grid>.col:first-child>.card{margin-bottom:0}
+  body.focus[data-page="focus"] .grid>.col:first-child>:not(#mobileTasks){display:none!important}
+  body.focus[data-page="room"] .grid>.col:first-child>:not(#roomCard):not(#mobileTasks){display:none!important}
+
+  /* ana ekran */
+  #homeDash{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:17px}
+  .hh-room{position:relative;isolation:isolate;display:flex;align-items:end;min-height:390px;overflow:hidden;border-radius:12px;background:#1f392e url(room-hero.webp) center/cover;color:#fff6e5;border:1px solid #234334}
+  .hh-room::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#092619f5 0%,transparent 76%)}
+  .hh-room>div{width:100%;padding:24px;display:flex;align-items:end;justify-content:space-between;gap:13px}
+  .hh-room h2{font:400 clamp(2rem,4vw,3.25rem)/1.1 var(--serif);letter-spacing:-.035em;margin:0}
+  .hh-side{display:grid;align-content:start;gap:15px}
+  .hh-card{padding:22px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+  .hh-card.hh-action{background:var(--herocard)}
+  .hh-card h2{font:400 1.65rem/1.1 var(--serif);letter-spacing:-.035em;margin:0}
+  .hh-card p{margin:10px 0 16px;color:var(--mut)}
+  .hh-row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .hh-pill{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid var(--line);border-radius:7px;color:var(--mut);font-size:.8rem;white-space:nowrap}
+
+  /* oda / odak sahnesi */
+  #sceneCard{padding:0;overflow:hidden;background:#17352a;border:1px solid #102d22;border-radius:10px;box-shadow:0 9px 20px #14372913}
+  #fScene #sceneCard{padding:0;overflow:hidden;background:#17352a;border:1px solid #102d22;border-radius:10px}
+  #studyRoomArt,#studyRoomVideo{border-radius:0}
+  #sceneCard #status{margin:0!important;padding:9px 11px;background:#153328;color:#dce8db;font-size:.84rem;line-height:1.4;text-align:start}
+  .card-h{font:400 1.35rem/1.1 var(--serif);letter-spacing:-.035em;margin:0 0 10px}
+  #planCard,#roomCard{padding:16px}
+  #planCard{background:var(--tcard);border-color:var(--tline)}
+  #planCard .plan-h{font:400 1.65rem/1.1 var(--serif);letter-spacing:-.035em}
+  .plan-ring{--sweep:0%;position:relative;width:148px;height:148px;display:grid;place-items:center;margin:10px auto 16px;border-radius:50%;background:conic-gradient(var(--ring) var(--sweep),var(--track) 0);isolation:isolate}
+  .plan-ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--tcard);z-index:-1}
+  .plan-ring::after{content:"";position:absolute;top:-1px;left:calc(50% - 3.5px);width:7px;height:7px;border-radius:50%;background:var(--orange)}
+  .plan-ring b{font:630 2.25rem/1 var(--sans);letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+  #planCard button.primary{width:100%;background:var(--green);border-color:var(--green);color:#fffdf6}
+  /* çalışırken halka */
+  #run #rClock{--sweep:0%;position:relative;isolation:isolate;display:grid;place-items:center;width:178px;height:178px;margin:6px auto;border-radius:50%;
+    background:conic-gradient(#f4d0b7 var(--sweep),#48705d 0);font:630 1.9rem/1 var(--sans);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+  #run #rClock::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--timer);z-index:-1}
+  #run #rClock::after{content:"";position:absolute;top:-1px;left:calc(50% - 3.5px);width:7px;height:7px;border-radius:50%;background:#f1a477}
+  #run .card .bar{display:none}
+  @media(min-width:900px){
+    .grid>.col:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,295px);gap:18px;align-items:start}
+    .grid>.col:first-child>#sceneCard{grid-column:1;grid-row:1 / span 8}
+    .grid>.col:first-child>#setup,.grid>.col:first-child>#roomCard{grid-column:2}
+    body[data-page="tasks"] .grid>.col:first-child{grid-template-columns:minmax(0,1.65fr) minmax(238px,.8fr);gap:17px}
+    body[data-page="tasks"] .grid>.col:first-child>#tasksCard{grid-column:1;grid-row:1}
+    body[data-page="tasks"] .grid>.col:first-child>#taskProg{grid-column:2;grid-row:1}
+    body.focus #focusWrap{margin-bottom:18px}
+    body.focus .grid>.col:first-child>#roomCard{grid-column:1;grid-row:auto}
+    body.focus .grid>.col:first-child{grid-template-columns:minmax(0,1fr)}
+  }
+  #mobileTasks{display:none}
+  #mobileTasks h2{font:400 1.4rem/1.1 var(--serif);letter-spacing:-.035em;margin:0}
+  #mobileTasks ul{padding:0;margin:7px 0 0;list-style:none}
+  #mobileTasks li+li{border-top:1px solid var(--line)}
+  #mobileTasks label{display:flex;align-items:center;gap:10px;margin:0;padding:9px 0;color:var(--text);font-size:15px}
+  #mobileTasks input{width:18px;height:18px;accent-color:var(--green)}
+  #mobileTasks li.done span{text-decoration:line-through;color:var(--mut)}
+
+  /* görevler sayfası */
+  #tasksCard{padding:0;overflow:hidden}
+  #tasksCard .section-head{display:flex;justify-content:space-between;align-items:center;gap:13px;padding:17px 18px 15px;background:var(--appbar)}
+  #tasksCard .section-head h2{font:400 1.65rem/1.1 var(--serif);letter-spacing:-.035em;margin:0}
+  #tasksCard .tadd{padding:14px 18px;border-bottom:1px solid var(--line)}
+  #tasksCard #taskList{margin:0!important;max-height:none;padding:0}
+  #tasksCard #taskList li{padding:15px 18px;border-top:1px solid var(--line);gap:12px}
+  #tasksCard #taskList li:first-child{border-top:0}
+  #tasksCard #taskList li.done{background:var(--selected)}
+  #tasksCard #taskList input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}
+  #tasksCard>.row:last-child,#tasksCard>.row[style*="space-between"]{padding:12px 18px}
+  .st-pill{margin-inline-start:auto;padding:4px 9px;border:1px solid var(--line);border-radius:7px;color:var(--mut);font-size:.78rem;white-space:nowrap}
+  .st-pill.ok{background:var(--mint);color:var(--okfg);border-color:var(--okbd)}
+  #taskProg{background:#143c30;background-image:linear-gradient(#b3dfbb13 1px,transparent 1px),linear-gradient(90deg,#b3dfbb13 1px,transparent 1px);background-size:21px 21px;border:1px solid #214d3c;border-radius:10px;padding:23px;color:#f9f4e4}
+  #taskProg .lbl{margin:0;font-size:.76rem;font-weight:750;letter-spacing:.11em;color:#c5e3cb}
+  #taskProg h2{font:400 1.65rem/1.1 var(--serif);letter-spacing:-.035em;margin:7px 0 13px;color:#f9f4e4}
+  #taskProg p:not(.lbl){margin:0;color:#e0edde}
+  #taskProg .track{height:7px;background:#0b2b20;border-radius:10px;margin-top:15px;overflow:hidden}
+  #taskProg .track span{display:block;height:100%;width:0;background:#b3d7b8;border-radius:10px;transition:width .24s ease}
+
+  /* sohbet paneli */
+  #chatCol{top:14px!important;bottom:15px!important;right:15px!important;left:auto!important;width:min(383px,calc(100% - 30px))!important;padding:0!important;
+    background:var(--card)!important;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 55px #182c2650!important;display:flex;flex-direction:column;overflow:hidden;
+    transform:translateX(calc(100% + 40px))!important;transition:transform .25s;z-index:700}
+  #chatCol.open{transform:none!important}
+  [dir=rtl] #chatCol{right:auto!important;left:15px!important;transform:translateX(calc(-100% - 40px))!important}
+  [dir=rtl] #chatCol.open{transform:none!important}
+  #chatCol>.card{border:0;border-radius:0;margin:0;background:var(--card)}
+  #chatCol>#chatCard{flex:1;min-height:0;display:flex;flex-direction:column}
+  #chatCol .chathead{background:#143c30;color:#fff9e9;margin:-18px -18px 12px;padding:16px 64px 16px 16px;border:0}
+  #chatCol .chathead{flex-wrap:wrap;row-gap:6px;align-items:center}
+  #chatCol .chathead .avatar{flex:none}
+  #chatCol .chathead .mut,#chatCol .chathead a{color:#cfe3d2}
+  #chatCol .chathead a{margin-left:0!important}
+  #chatCol .chathead .chip{background:#2b5142;border-color:#627f71;color:#fff}
+  #drawerClose{position:absolute!important;top:14px;left:auto!important;right:14px;z-index:3;width:38px;height:38px;padding:0!important;font-size:0!important;border-radius:8px;background:#2b5142!important;border:1px solid #627f71!important;color:#fff!important;display:grid;place-items:center}
+  #drawerClose::after{content:"✕";font-size:15px}
+  [dir=rtl] #drawerClose{right:auto!important;left:14px!important}
+  @media(min-width:1150px){body.chat-open main{margin-inline-end:398px}}
+
+  /* telefon: üst sekme çubuğu, sayaç üstte, görevler sahnenin altında */
+  @media(max-width:899px){
+    #sideNav{inset-block:0 auto!important;inset-inline:0;width:auto;height:54px;flex-direction:row;gap:0;padding:7px;border-inline-end:0;border-top:0;border-bottom:1px solid var(--side-line)}
+    #sideNav .brand,#sideNav .account{display:none}
+    #sideNav nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
+    #sideNav nav button{min-height:38px;padding:6px 2px;justify-content:center;flex-direction:row}
+    #sideNav .l,#sideNav .s{display:none!important}
+    body{padding-inline-start:0!important;padding-top:54px!important;padding-bottom:0!important}
+    #appbar{height:46px}
+    .ab-pill{display:none}
+    #pageHead{padding-top:16px;flex-wrap:wrap;align-items:start}
+    #pageHead h1{font-size:2.65rem}
+    #homeDash{grid-template-columns:minmax(0,1fr)}
+    .hh-room{min-height:235px}.hh-room>div{padding:14px}.hh-room h2{font-size:1.85rem}
+    .grid>.col:first-child{display:flex;flex-direction:column;gap:13px}
+    .grid>.col:first-child>#setup{order:-1}
+    body[data-page="room"] #mobileTasks,body[data-page="focus"] #mobileTasks{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+    #studyBoard{display:none}
+    #chatCol{top:62px!important;bottom:12px!important;right:8px!important;width:calc(100% - 16px)!important}
+    #settingsDialog,[dir=rtl] #settingsDialog{inset:62px auto auto 12px!important;max-height:calc(100dvh - 76px)!important}
+    body.focus #whatsappInvite{display:none}
+    body[data-page="tasks"] #tasksCard{order:-1}
+    #tasksCard #taskList li{flex-wrap:wrap}
+    #tasksCard #taskList li .tt{flex:1 1 60%}
+  }
 </style>
 <script>
 /* ==== SİTE AYARLARI (Firebase konsolundan kopyalanan değerler) ==== */
@@ -554,9 +713,9 @@ window.SITE_CONFIG={
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
 </head>
-<body>
+<body data-page="home">
 <aside id="sideNav" aria-label="Ana menü">
-  <div class="brand"><img src="logo.svg" alt="" width="42" height="42"><span>Maxwell<br>Hoca</span></div>
+  <div class="brand"><img src="logo.svg" alt="" width="44" height="44"><span>Maxwell Hoca<small id="navSub">Çalışma Arkadaşı</small></span></div>
   <nav>
     <button type="button" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/></svg><span class="l">Ana ekran</span><span class="s">Ana</span></button>
     <button type="button" data-nav="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span class="l">Görevler</span><span class="s">Görevler</span></button>
@@ -566,6 +725,7 @@ window.SITE_CONFIG={
     <button type="button" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="l">Ayarlar</span><span class="s">Ayarlar</span></button>
     <button type="button" data-nav="admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span class="l">Yönetim</span><span class="s">Yönetim</span><i class="nav-badge" hidden></i></button>
   </nav>
+  <div class="account"><div class="av" id="navAv">R</div><div><strong id="navName">Raslan</strong><small id="navRole">Onaylı üye</small></div></div>
 </aside>
 <button type="button" id="sideNavToggle" aria-controls="sideNav" aria-expanded="true" aria-label="Menüyü kapat" title="Menüyü kapat">
   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14"/></svg>
@@ -818,8 +978,10 @@ window.__gateTitle=function(state){
   <div id="privateAudio"></div>
 </aside>
 <main>
-  <h1>Çalışma Arkadaşı</h1>
-  <p class="sub"></p>
+  <header id="appbar"><div class="ab-start"><span id="crumb"></span></div><div class="ab-end"><span class="ab-pill"><i class="dot"></i><span id="abRoom">Özel oda</span></span><div class="av" id="abAv">R</div></div></header>
+  <div id="pageHead"><div><h1>Çalışma Arkadaşı</h1><p class="sub"></p></div>
+    <button type="button" id="phNotify" class="pbtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0v6l-2 3h16l-2-3V8m-8 12a2 2 0 0 0 4 0"/></svg><span id="phNotifyT">Gruba haber ver</span></button></div>
+
   <section id="whatsappInvite" class="card" aria-labelledby="whatsappInviteTitle" hidden>
     <h2 id="whatsappInviteTitle" data-setting-text="wa_invite_title">WhatsApp çalışma topluluğu</h2>
     <p class="mut small" data-setting-text="wa_invite_help">Topluluğa katıldıktan sonra “Katıldım”a bas.</p>
@@ -828,6 +990,15 @@ window.__gateTitle=function(state){
       <button type="button" id="whatsappConfirm" class="chip" data-setting-text="wa_confirm">Katıldım</button>
     </div>
     <p id="whatsappInviteStatus" class="mut small" role="status"></p>
+  </section>
+  <section id="homeDash">
+    <div class="hh-room"><div><h2 id="hhRoomT">Çalışma odası</h2><button type="button" class="pbtn light" id="hhEnter" data-go="room">Odayı aç</button></div></div>
+    <div class="hh-side">
+      <section class="hh-card hh-action"><div class="hh-row"><h2 id="hhFocusT">Odak oturumu</h2><span class="hh-pill" id="hhMin">60 dakika</span></div><p id="hhGoal"></p>
+        <button type="button" class="pbtn pri" data-go="focus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M9 2h6m-3 7v4l2 2"/></svg><span id="hhOpen">Oturumu aç</span></button></section>
+      <section class="hh-card"><h2 id="hhTasksT">Görevler</h2><p id="hhProg"></p>
+        <button type="button" class="pbtn" data-go="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span id="hhOpenT">Görevleri gör</span></button></section>
+    </div>
   </section>
   <div id="focusWrap" hidden>
     <div id="fScene"></div>
@@ -1063,11 +1234,15 @@ window.__gateTitle=function(state){
           <div id="status">Maxwell: makaleyi yazıyor…</div>
       </div>
 
+      <section id="mobileTasks"><h2 id="mtHead">Bugünün görevleri</h2><ul id="mobileTaskList"></ul></section>
+      <section id="taskProg"><p class="lbl" id="tpBoard">GÖREV TAHTASI</p><h2 id="tpProgT">Bugünkü ilerleme</h2><p id="tpProg"></p><div class="track"><span id="tpBar"></span></div></section>
+
       <!-- KURULUM -->
       <section id="setup">
     <div class="card" id="planCard">
       <p class="mut" id="roomFinished" role="status" hidden></p>
       <div class="plan-h" id="planH">Çalışma planı</div>
+      <div class="plan-ring" id="planRing" aria-hidden="true"><b id="planRingTime">60:00</b></div>
       <label for="intent">Bu blokta ne yapacaksın?</label>
       <input type="text" id="intent" placeholder="Örnek: Sinyaller slayt 12–20" maxlength="160" autocomplete="off">
       <div style="height:14px"></div>
@@ -1161,7 +1336,8 @@ window.__gateTitle=function(state){
           <ul class="log" id="runLog"></ul>
         </div>
       <div class="card" id="tasksCard" hidden>
-        <div class="row" style="flex-wrap:nowrap">
+        <header class="section-head"><h2 id="tpHead">Bugünün görevleri</h2><span class="hh-pill" id="tpCount"></span></header>
+        <div class="row tadd" style="flex-wrap:nowrap">
           <input type="text" id="taskIn" placeholder="Yeni görev ekle…" maxlength="160" autocomplete="off" style="flex:1">
           <button type="button" class="primary" id="taskAdd" style="padding:10px 14px">Ekle</button>
         </div>
@@ -1172,6 +1348,7 @@ window.__gateTitle=function(state){
         </div>
       </div>
       <div class="card" id="roomCard" hidden>
+        <h2 id="membersH" class="card-h">Odadakiler</h2>
         <div class="seg" id="modeSeg">
           <button type="button" data-m="yalniz">Yalnız</button>
           <button type="button" data-m="oda">Çalışma odası</button>
@@ -1217,7 +1394,7 @@ window.__gateTitle=function(state){
       memoryPending:[],memoryCache:{},memoryCursor:0,memoryAuto:true};
   }
   var store=initialStore();
-  var actx = null, stream = null, pip = null, endArmed = null, typingCount = 0, curTab = 'chat';
+  var actx = null, stream = null, pip = null, endArmed = null, typingCount = 0, curTab = 'none';
 
   function load(){try{var r=localStorage.getItem(KEY); if(r){var o=JSON.parse(r); store.history=o.history||[]; store.active=o.active||null; store.interval=o.interval||60; store.roomDuration=Number.isFinite(o.roomDuration*60000)&&o.roomDuration>=0.2?Number(o.roomDuration):60; store.gemUrl=o.gemUrl||''; store.profile=o.profile||''; store.geminiKey=o.geminiKey||''; store.model=o.model||''; store.notes=Array.isArray(o.notes)?o.notes:[]; store.chat=Array.isArray(o.chat)?o.chat:[]; store.tasks=Array.isArray(o.tasks)?o.tasks:[]; store.tone=/^(sert|dengeli|yumusak)$/.test(o.tone)?o.tone:'dengeli'; store.name=o.name||''; store.mode=o.mode==='oda'?'oda':'yalniz'; store.look=o.look||''; store.charName=o.charName||''; store.onboarded=!!o.onboarded; store.soundOn=o.soundOn!==false;
       store.memoryPending=Array.isArray(o.memoryPending)?o.memoryPending:[];
@@ -1311,7 +1488,7 @@ window.__gateTitle=function(state){
     renderRoomDuration();
     if(window.__layout)window.__layout();
   }
-  function markChip(){
+  function markChip(){ setTimeout(function(){if(window.__renderPg)window.__renderPg();},0);
     var v=parseFloat($('#interval').value);
     document.querySelectorAll('#chips .chip').forEach(function(b){b.classList.toggle('on',parseFloat(b.dataset.m)===v)});
   }
@@ -1454,6 +1631,7 @@ window.__gateTitle=function(state){
   function renderWa(){
     var a=store.active, room=!!a&&mode()==='oda';
     var b=$('#waShareBtn'); if(b){b.hidden=!room; b.textContent=T('wa_share'); if(room)b.href=waLink();}
+    var nb=$('#phNotify'); if(nb)nb.hidden=!(document.body.dataset.page==='room'&&room);
   }
   function renderRun(){
     renderWa();
@@ -1468,7 +1646,8 @@ window.__gateTitle=function(state){
     $('#pauseBtn').disabled=a.awaiting;
     $('#chatCard').classList.toggle('waiting',!!a.awaiting);
     $('#rNext').textContent=a.awaiting?T('rn_wait'):T('rn_next',{t:fmt(left)});
-    $('#rBar').style.width=(a.awaiting?100:Math.min(100,Math.max(0,100-left/total*100)))+'%';
+    var pctv=(a.awaiting?100:Math.min(100,Math.max(0,100-left/total*100)));
+    $('#rBar').style.width=pctv+'%'; $('#rClock').style.setProperty('--sweep',pctv+'%');
     if(a.awaiting){document.title=(Math.floor(t/1000)%2?'⏰ '+T('title_alert'):'⏰ '+CN());}
     else document.title=fmt(el)+' · Çalışma Arkadaşı';
     renderAlert();
@@ -1516,7 +1695,7 @@ window.__gateTitle=function(state){
     store.chat=store.chat||[]; var m={who:who,text:text,at:now()}; if(ci)m.ci=ci; store.chat.push(m);
     if(store.chat.length>150)store.chat.splice(0,store.chat.length-150);
     if(who==='me')scheduleMemoryExtraction();
-    if(who==='max'&&curTab!=='chat')$('#tabChat').classList.add('dot');
+    if(who==='max'&&!$('#chatCol').classList.contains('open'))$('#tabChat').classList.add('dot');
     save(); renderChat();
   }
   function maxSay(text,delay){
@@ -2049,21 +2228,26 @@ window.__gateTitle=function(state){
       var d=document.createElement('button'); d.type='button'; d.className='chip'; d.textContent='Sil'; d.setAttribute('aria-label','Görevi sil');
       d.addEventListener('click',function(){store.tasks=store.tasks.filter(function(x){return x!==t;}); save(); renderTasks();});
       li.appendChild(d);
+      var pl=document.createElement('span'); pl.className='st-pill'+(t.done?' ok':''); pl.textContent=T(t.done?'pg_done':'pg_pending'); li.appendChild(pl);
       ul.appendChild(li);
     });
     var done=all.filter(function(t){return t.done;}).length;
     $('#taskStat').textContent=all.length?(done+' / '+all.length+' tamamlandı'):'Henüz görev yok.';
     $('#taskCount').textContent=all.length?'('+done+'/'+all.length+')':'';
     $('#taskClear').hidden=!done;
+    renderPg();
   }
   function showTab(n){
+    if(n==='chat'){
+      $('#chatCard').hidden=false; $('#tabChat').classList.add('on'); $('#tabChat').classList.remove('dot');
+      renderChat(); renderRunLog(); return;
+    }
     curTab=n;
-    $('#chatCard').hidden=(n!=='chat'); $('#tasksCard').hidden=(n!=='tasks'); $('#roomCard').hidden=(n!=='room');
-    $('#tabChat').classList.toggle('on',n==='chat'); $('#tabTasks').classList.toggle('on',n==='tasks'); $('#tabRoom').classList.toggle('on',n==='room');
+    $('#tasksCard').hidden=(n!=='tasks'); $('#roomCard').hidden=(n!=='room');
+    $('#tabTasks').classList.toggle('on',n==='tasks'); $('#tabRoom').classList.toggle('on',n==='room');
     if(n==='room') renderRoom();
-    if(n==='chat'){$('#tabChat').classList.remove('dot'); renderChat();}
-    renderRunLog();
   }
+  window.__showTab=showTab;
 
   /* ---- kritik notlar ---- */
   function addNote(t){
@@ -2094,7 +2278,7 @@ window.__gateTitle=function(state){
   }
   function renderRunLog(){
     var a=store.active, ul=$('#runLog'); ul.innerHTML='';
-    $('#runLogCard').hidden=curTab!=='chat'||!a||!a.checkins.length;
+    $('#runLogCard').hidden=!a||!a.checkins.length;
     if(!a)return;
     a.checkins.slice().reverse().forEach(function(c){ul.appendChild(liFor(c));});
   }
@@ -2758,7 +2942,7 @@ window.__gateTitle=function(state){
     settings_tone_sert:"Doğrudan konuşur ve seni zorlar.",
     settings_tone_dengeli:"Dostça ve dürüst konuşur.",
     settings_tone_yumusak:"Sabırlı ve destekleyici konuşur.",
-    app_title:'Çalışma Arkadaşı',greet:'Hoş geldin, {name}.',greet0:'Hoş geldin.',greet_sub:'Bir görev seç; kendi başına ya da odada çalışmaya başla.',sub:'{cn} masasında makale yazıyor, sen de çalış. Süre dolunca kalemi bırakıp sana döner, ne yaptığını sorar; sohbetten yazarak cevap verirsin.',
+    app_title:'Çalışma Arkadaşı',greet:'Hoş geldin, {name}.',greet0:'Hoş geldin.',greet_sub:'Bir görev seç; kendi başına ya da odada çalışmaya başla.',pg_role:'Onaylı üye',pg_private:'Özel oda',pg_enter_room:'Odayı aç',pg_open_session:'Oturumu aç',pg_minutes:'dakika',pg_open_tasks:'Görevleri gör',pg_progress_n:'{n} görevden {d} tanesi tamamlandı.',pg_no_tasks:'Henüz görev yok.',pg_notify:'Gruba haber ver',pg_tasks_help:'Buradaki görevler çalışma odasının tahtasında görünür.',pg_today:'Bugünün görevleri',pg_progress:'Bugünkü ilerleme',pg_board:'Görev tahtası',pg_count:'{n} görev',pg_pending:'Bekliyor',pg_done:'Bitti',pg_focus_sub:'Hedefini yaz, süreni başlat ve Maxwell Hoca’yla aynı masada çalış.',pg_people:'Odadakiler',pg_no_goal:'Bir görev ekleyip hedef seç.',sub:'{cn} masasında makale yazıyor, sen de çalış. Süre dolunca kalemi bırakıp sana döner, ne yaptığını sorar; sohbetten yazarak cevap verirsin.',
     lbl_intent:'Bu blokta ne yapacaksın?',ph_intent:'Örnek: Sinyaller slayt 12–20',lbl_name:'Adın ({cn} sana böyle hitap etsin)',ph_name:'Boş bırakırsan "öğrencim" der',
     lbl_profile:'{cn} beni şöyle tanısın (isteğe bağlı)',lbl_notes:'{cn} hep hatırlasın: kritik notlar',btn_add:'Ekle',lbl_tone:'{cn} tonu',tone_sert:'Sert',tone_dengeli:'Dengeli',tone_yumusak:'Yumuşak',
     room_duration:'Odadaki çalışma süren (dakika)',room_remaining:'Odada kalan süre: {t}',room_finished:'Oda süren bitti. Yeniden başlatarak görüntülü odaya dönebilirsin.',room_duration_invalid:'Oda süresi en az 0,2 dakika olmalı.',
@@ -2869,7 +3053,7 @@ window.__gateTitle=function(state){
     settings_tone_sert:"Direct and demanding.",
     settings_tone_dengeli:"Friendly and honest.",
     settings_tone_yumusak:"Patient and supportive.",
-    app_title:'Study Buddy',greet:'Welcome, {name}.',greet0:'Welcome.',greet_sub:'Pick a task, then start studying on your own or in the room.',sub:'{cn} is writing a paper at the desk, and you study too. When time is up, they put the pen down, turn to you and ask what you did; you answer in the chat.',
+    app_title:'Study Buddy',greet:'Welcome, {name}.',greet0:'Welcome.',greet_sub:'Pick a task, then start studying on your own or in the room.',pg_role:'Approved member',pg_private:'Private room',pg_enter_room:'Open the room',pg_open_session:'Open session',pg_minutes:'minutes',pg_open_tasks:'View tasks',pg_progress_n:'{d} of {n} tasks completed.',pg_no_tasks:'No tasks yet.',pg_notify:'Notify the group',pg_tasks_help:'Tasks here appear on the study room board.',pg_today:'Today’s tasks',pg_progress:'Today’s progress',pg_board:'Task board',pg_count:'{n} tasks',pg_pending:'Pending',pg_done:'Done',pg_focus_sub:'Write your goal, start the timer and study at the same desk as your teacher.',pg_people:'In the room',pg_no_goal:'Add a task and pick a goal.',sub:'{cn} is writing a paper at the desk, and you study too. When time is up, they put the pen down, turn to you and ask what you did; you answer in the chat.',
     lbl_intent:'What will you do in this block?',ph_intent:'Example: Signals slides 12–20',lbl_name:'Your name ({cn} will call you this)',ph_name:'Leave empty and they\'ll say "my student"',
     lbl_profile:'How {cn} should know you (optional)',lbl_notes:'Key notes {cn} always remembers',btn_add:'Add',lbl_tone:'{cn}\'s tone',tone_sert:'Strict',tone_dengeli:'Balanced',tone_yumusak:'Gentle',
     room_duration:'Your study time in the room (minutes)',room_remaining:'Room time left: {t}',room_finished:'Your room time is up. Start a new session to return to the video room.',room_duration_invalid:'Room time must be at least 0.2 minutes.',
@@ -2980,7 +3164,7 @@ window.__gateTitle=function(state){
     settings_tone_sert:"يتحدث بصراحة وحزم.",
     settings_tone_dengeli:"ودود وصريح.",
     settings_tone_yumusak:"صبور وداعم.",
-    app_title:'رفيق الدراسة',greet:'أهلاً بك، {name}.',greet0:'أهلاً بك.',greet_sub:'اختر مهمة وابدأ الدراسة وحدك أو في الغرفة.',sub:'{cn} يكتب مقالاً على مكتبه، وأنت أيضاً ادرس. عندما ينتهي الوقت يضع القلم ويلتفت إليك ويسألك ماذا أنجزت، وتجيب في المحادثة.',
+    app_title:'رفيق الدراسة',greet:'أهلاً بك، {name}.',greet0:'أهلاً بك.',greet_sub:'اختر مهمة وابدأ الدراسة وحدك أو في الغرفة.',pg_role:'عضو معتمد',pg_private:'غرفة خاصة',pg_enter_room:'افتح الغرفة',pg_open_session:'افتح الجلسة',pg_minutes:'دقيقة',pg_open_tasks:'اعرض المهام',pg_progress_n:'اكتملت {d} من أصل {n} مهام.',pg_no_tasks:'لا توجد مهام بعد.',pg_notify:'أبلغ المجموعة',pg_tasks_help:'المهام هنا تظهر على سبورة غرفة الدراسة.',pg_today:'مهام اليوم',pg_progress:'تقدم اليوم',pg_board:'سبورة المهام',pg_count:'{n} مهام',pg_pending:'قيد الانتظار',pg_done:'تمت',pg_focus_sub:'اكتب هدفك وابدأ المؤقت وادرس على المكتب نفسه.',pg_people:'في الغرفة',pg_no_goal:'أضف مهمة واختر هدفاً.',sub:'{cn} يكتب مقالاً على مكتبه، وأنت أيضاً ادرس. عندما ينتهي الوقت يضع القلم ويلتفت إليك ويسألك ماذا أنجزت، وتجيب في المحادثة.',
     lbl_intent:'ماذا ستفعل في هذه الجلسة؟',ph_intent:'مثال: شرائح الإشارات 12–20',lbl_name:'اسمك (سيناديك {cn} به)',ph_name:'اتركه فارغاً وسيقول "تلميذي"',
     lbl_profile:'كيف يعرفك {cn} (اختياري)',lbl_notes:'ملاحظات مهمة يتذكرها {cn} دائماً',btn_add:'إضافة',lbl_tone:'نبرة {cn}',tone_sert:'صارم',tone_dengeli:'متوازن',tone_yumusak:'لطيف',
     room_duration:'مدة دراستك في الغرفة (بالدقائق)',room_remaining:'الوقت المتبقي في الغرفة: {t}',room_finished:'انتهى وقتك. ابدأ جلسة جديدة للعودة إلى غرفة الفيديو.',room_duration_invalid:'يجب ألا تقل مدة الغرفة عن ٠٫٢ دقيقة.',
@@ -3021,7 +3205,44 @@ window.__gateTitle=function(state){
     ['#gateIntro','g_intro'],['#planH','plan_h'],['#soundTestH','snd_h'],['#soundTestHint','snd_hint'],['#testRunBtn','btn_test_run'],['#alertGo','alert_go'],
     ['#quickReplies [data-qr=qr_done]','qr_done'],['#quickReplies [data-qr=qr_cont]','qr_cont'],['#quickReplies [data-qr=qr_stuck]','qr_stuck']];
   function greetName(){var n=(store.name||'').trim()||String(window.__gUserName||'').trim(); return n.split(/\s+/)[0]||'';}
-  function greet(){var h=document.querySelector('main>h1'), sb=document.querySelector('main>.sub'); var n=greetName(); if(h)h.textContent=n?T('greet',{name:n}):T('greet0'); if(sb)sb.textContent=T('greet_sub');}
+  function greet(){
+    var pg=document.body.dataset.page||'home';
+    var h=document.querySelector('#pageHead h1'), sb=document.querySelector('#pageHead .sub'); var n=greetName();
+    if(pg==='home'){ if(h)h.textContent=n?T('greet',{name:n}):T('greet0'); if(sb)sb.textContent=T('greet_sub'); }
+    renderPg();
+  }
+  function setT(sel,txt){var e=document.querySelector(sel); if(e)e.textContent=txt;}
+  function renderPg(){
+    var tasks=store.tasks||[], done=tasks.filter(function(t){return t.done;}).length, n=greetName(), a=store.active;
+    var nl=window.__navLabel||function(){return '';};
+    setT('#navRole',T('pg_role')); setT('#abRoom',T('pg_private')); setT('#navSub',T('app_title')); setT('#navName',n||'—');
+    setT('#navAv',(n||'?').charAt(0).toUpperCase()); setT('#abAv',(n||'?').charAt(0).toUpperCase());
+    setT('#hhRoomT',nl('room')); setT('#hhFocusT',nl('focus')); setT('#hhTasksT',nl('tasks'));
+    setT('#hhEnter',T('pg_enter_room')); setT('#hhOpen',T('pg_open_session')); setT('#hhOpenT',T('pg_open_tasks'));
+    var iv=parseFloat(($('#interval')||{}).value)||store.interval||60;
+    setT('#hhMin',iv+' '+T('pg_minutes'));
+    var cur=tasks.filter(function(t){return !t.done;})[0];
+    setT('#hhGoal',a?a.intent:(cur?cur.text:T('pg_no_goal')));
+    var prog=tasks.length?T('pg_progress_n',{n:tasks.length,d:done}):T('pg_no_tasks');
+    setT('#hhProg',prog); setT('#tpProg',prog);
+    setT('#tpHead',T('pg_today')); setT('#tpCount',T('pg_count',{n:tasks.length})); setT('#tpBoard',T('pg_board').toUpperCase()); setT('#tpProgT',T('pg_progress'));
+    setT('#mtHead',T('pg_today')); setT('#membersH',T('pg_people')); setT('#phNotifyT',T('pg_notify'));
+    var bar=$('#tpBar'); if(bar)bar.style.width=(tasks.length?done/tasks.length*100:0)+'%';
+    setT('#planRingTime',(iv>=1?Math.floor(iv):0)+':'+(iv>=1?'00':String(Math.round(iv*60)).padStart(2,'0')));
+    var ml=$('#mobileTaskList');
+    if(ml){
+      ml.innerHTML='';
+      tasks.filter(function(t){return !t.done;}).concat(tasks.filter(function(t){return t.done;})).forEach(function(t){
+        var li=document.createElement('li'), lb=document.createElement('label'), cb=document.createElement('input'), sp=document.createElement('span');
+        cb.type='checkbox'; cb.checked=!!t.done; sp.textContent=t.text; if(t.done)li.className='done';
+        cb.addEventListener('change',function(){completeTask(t,cb.checked);});
+        lb.appendChild(cb); lb.appendChild(sp); li.appendChild(lb); ml.appendChild(li);
+      });
+    }
+    var nb=$('#phNotify'), ws=$('#waShareBtn'); if(nb)nb.hidden=!(document.body.dataset.page==='room'&&ws&&!ws.hidden);
+  }
+  window.__renderPg=renderPg;
+  window.__pg=function(k,p){return T(k,p);};
   window.__greet=function(){greet();};
   function applyLang(){
     document.documentElement.lang=LANG; document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
@@ -3247,7 +3468,7 @@ window.__gateTitle=function(state){
   function layout(){
     var a=store.active;
     if(a&&!F.on){
-      F.on=true; document.body.classList.add('focus');
+      F.on=true; document.body.classList.add('focus'); if(window.__go)window.__go('focus');
       var sc=$('#sceneCard'), run=$('#run');
       F.sceneHome=sc.parentNode; F.sceneNext=sc.nextSibling; F.runHome=run.parentNode;
       $('#fScene').appendChild(sc); $('#fClock').appendChild(run);
@@ -3260,8 +3481,8 @@ window.__gateTitle=function(state){
     if(F.on){V.render();}
   }
   window.__layout=layout;
-  function openDrawer(){$('#chatCol').classList.add('open');}
-  function closeDrawer(){$('#chatCol').classList.remove('open');}
+  function openDrawer(){$('#chatCol').classList.add('open'); document.body.classList.add('chat-open');}
+  function closeDrawer(){$('#chatCol').classList.remove('open'); document.body.classList.remove('chat-open');}
   window.__openDrawer=function(){openDrawer();};
   $('#chatFab').addEventListener('click',function(){ if($('#chatCol').classList.contains('open'))closeDrawer(); else {openDrawer(); showTab('chat');} });
   $('#drawerClose').addEventListener('click',closeDrawer);
@@ -3785,40 +4006,55 @@ window.__gateTitle=function(state){
     keys.forEach(function(k,i){var b=nav.querySelector('[data-nav='+k+']');b.querySelector('.l').textContent=d[i];b.querySelector('.s').textContent=d[i+6];b.setAttribute('aria-label',d[i]);});
     nav.setAttribute('aria-label',d[12]);
     var an=nav.querySelector('[data-nav=admin]'); if(an){var A={tr:'Yönetim',en:'Admin',ar:'الإدارة'}[(document.documentElement.lang||'tr').slice(0,2)]||'Yönetim'; an.querySelector('.l').textContent=A; an.querySelector('.s').textContent=A; an.setAttribute('aria-label',A);}
-    syncToggle();
+    syncToggle(); heading();
     var g=document.getElementById('gate'); if(g&&!g.hidden&&window.__gateTitle){var gt=document.getElementById('gateTitle');if(gt)gt.innerHTML=window.__gateTitle(g.dataset.state||'wait');}
   }
+  var page='home';
   function mark(k){last=k;nav.querySelectorAll('[data-nav]').forEach(function(b){if(b.dataset.nav===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
   function focusMode(){return document.body.classList.contains('focus');}
   function drawerOpen(){var c=$('#chatCol');return c&&c.classList.contains('open');}
   function closeSettings(){var d=$('#settingsDialog');if(d&&d.open){var c=$('#settingsClose');if(c)c.click();else d.close();}}
-  function panel(tab){
-    closeSettings();
-    if(!drawerOpen())$('#chatFab').click();
-    var b=$(tab); if(b)b.click();
+  function lbl(k){var d=L[(document.documentElement.lang||'tr').slice(0,2)]||L.tr; return d[keys.indexOf(k)];}
+  window.__navLabel=lbl;
+  function P(k,p){return window.__pg?window.__pg(k,p):'';}
+  function heading(){
+    var h=$('#pageHead h1'), sb=$('#pageHead .sub'), cr=$('#crumb'); if(!h)return;
+    if(page==='home'){ if(window.__greet)window.__greet(); }
+    else{ h.textContent=lbl(page); sb.textContent=page==='focus'?P('pg_focus_sub'):(page==='tasks'?P('pg_tasks_help'):''); }
+    if(cr)cr.textContent=lbl(page);
+    var nb=$('#phNotify'), ws=$('#waShareBtn'); if(nb)nb.hidden=!(page==='room'&&ws&&!ws.hidden);
   }
-  function top(){closeSettings(); if(drawerOpen())$('#drawerClose').click(); window.scrollTo({top:0,behavior:'smooth'});}
+  window.__pgHead=heading;
+  function go(p){
+    page=p; document.body.dataset.page=p; closeSettings();
+    if(drawerOpen())$('#drawerClose').click();
+    mark(p);
+    if(window.__showTab)window.__showTab(p==='tasks'||p==='room'?p:'none');
+    heading(); window.scrollTo(0,0);
+  }
+  window.__go=go;
   var act={
-    home:top,
+    home:function(){go('home');},
     focus:function(){
-      if(focusMode()){top();return;}
-      closeSettings(); var pc=$('#planCard'); if(pc)pc.scrollIntoView({behavior:'smooth',block:'center'});
-      var i=$('#intent'); if(i)setTimeout(function(){i.focus({preventScroll:true});},350);
+      go('focus');
+      if(!focusMode()){var i=$('#intent'); if(i)setTimeout(function(){try{i.focus({preventScroll:true});}catch(e){}},50);}
     },
-    tasks:function(){panel('#tabTasks');},
-    room:function(){panel('#tabRoom');},
-    chat:function(){panel('#tabChat');},
+    tasks:function(){go('tasks');},
+    room:function(){go('room');},
+    chat:function(){closeSettings(); if(drawerOpen()){$('#drawerClose').click();} else {$('#chatFab').click();} },
     settings:function(){var d=$('#settingsDialog'); if(d&&d.open)return; var o=$('#settingsOpen'); if(o)o.click();},
     admin:function(){closeSettings(); var d=$('#adminDialog'); if(!d||d.open)return; if(window.__renderAdmin)window.__renderAdmin(); d.showModal();}
   };
-  nav.addEventListener('click',function(e){var b=e.target.closest('[data-nav]'); if(!b)return; var k=b.dataset.nav; var prev=last; mark(k); act[k](); if(k==='settings'||k==='admin')nav.dataset.prev=prev;});
-  // diğer yollardan açılan bölümleri menüde işaretle
-  [['#tabChat','chat'],['#tabTasks','tasks'],['#tabRoom','room']].forEach(function(x){var b=$(x[0]); if(b)b.addEventListener('click',function(){if(last!=='settings')mark(x[1]);});});
-  var dc=$('#drawerClose'); if(dc)dc.addEventListener('click',function(){mark(focusMode()?'focus':'home');});
-  var ad=$('#adminDialog'); function adminBack(){mark(nav.dataset.prev&&nav.dataset.prev!=='admin'&&nav.dataset.prev!=='settings'?nav.dataset.prev:(focusMode()?'focus':'home'));}
-  if(ad){$('#adminClose').addEventListener('click',function(){ad.close();adminBack();}); ad.addEventListener('close',function(){mark(nav.dataset.prev&&nav.dataset.prev!=='admin'&&nav.dataset.prev!=='settings'?nav.dataset.prev:(focusMode()?'focus':'home'));});}
-  var sd=$('#settingsDialog'); if(sd)sd.addEventListener('close',function(){mark(nav.dataset.prev&&nav.dataset.prev!=='settings'?nav.dataset.prev:(focusMode()?'focus':'home'));});
-  new MutationObserver(function(){ if(focusMode()&&last==='home')mark('focus'); if(!focusMode()&&last==='focus')mark('home'); }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  nav.addEventListener('click',function(e){var b=e.target.closest('[data-nav]'); if(!b)return; var k=b.dataset.nav; var prev=page; act[k](); if(k==='chat')mark(drawerOpen()?'chat':page); else if(k==='settings'||k==='admin'){mark(k);nav.dataset.prev=prev;}});
+  document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-go]'); if(g){act[g.dataset.go]();}});
+  var cf=$('#chatFab'); if(cf)cf.addEventListener('click',function(){mark(drawerOpen()?'chat':page);});
+  var dc=$('#drawerClose'); if(dc)dc.addEventListener('click',function(){mark(page);});
+  var pn=$('#phNotify'); if(pn)pn.addEventListener('click',function(){var w=$('#waShareBtn'); if(w)w.click();});
+  var ad=$('#adminDialog'); if(ad){$('#adminClose').addEventListener('click',function(){ad.close();mark(page);}); ad.addEventListener('close',function(){mark(page);});}
+  var sd=$('#settingsDialog'); if(sd)sd.addEventListener('close',function(){mark(page);});
+  // sağdaki sütundaki kartları sayfa alanına al (üst çubuk düğmesi de buraya)
+  var mc=document.querySelector('.grid>.col'); ['#roomCard','#tasksCard'].forEach(function(q){var c=$(q); if(c&&mc)mc.appendChild(c);});
+  var ab=$('#appbar'), tg=$('#sideNavToggle'); if(ab&&tg){var st=ab.querySelector('.ab-start'); st.insertBefore(tg,st.firstChild);}
   new MutationObserver(lang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   // Okunmamış Maxwell mesajı rozeti (gizli sekme düğmesinden menüye ve Sohbet düğmesine)
   var tc=$('#tabChat'); if(tc)new MutationObserver(function(){var d=tc.classList.contains('dot'); var cb=$('#chatFab'),nb=nav.querySelector('[data-nav=chat]'); if(cb)cb.classList.toggle('dot',d); if(nb)nb.classList.toggle('dot',d);}).observe(tc,{attributes:true,attributeFilter:['class']});
