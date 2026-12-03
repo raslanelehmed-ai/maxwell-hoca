@@ -5,15 +5,19 @@
 //  POST /unsubscribe → bu cihazın kaydını sil         (body: {endpoint})
 //  POST /notify      → "çalışmaya başladım" bildirimi gönder (diğer üyelere)
 //  POST /test        → kişinin kendi cihazlarına deneme bildirimi
+//  POST /notes       → (yalnız sahip) Kütüphane'ye PDF yükle   (multipart: title, file)
+//  DELETE /notes?id= → (yalnız sahip) Kütüphane'den notu sil
 // Her istekte Firebase kimlik belirteci (Authorization: Bearer <idToken>) doğrulanır;
 // üyelik, Firestore kuralları üzerinden (room/members okunabiliyor mu) kontrol edilir.
-// Gerekli bağlamalar: KV (KV namespace), TURN_KEY_ID, TURN_KEY_API_TOKEN (gizli).
+// Gerekli bağlamalar: KV (KV namespace), NOTES (R2 bucket: maxwell-notes), TURN_KEY_ID, TURN_KEY_API_TOKEN (gizli).
 
 const PROJECT = 'maxwell-hoca';
 const OWNER = 'raslanelehmed@gmail.com';
 const SITE = 'https://raslanelehmed-ai.github.io/maxwell-hoca/';
 const ORIGINS = ['https://raslanelehmed-ai.github.io'];
 const THROTTLE_S = 20 * 60;
+const NOTES_PUB = 'https://pub-186516abb20346e98fbf140e37dac26d.r2.dev';
+const NOTES_MAX = 50 * 1024 * 1024;
 const TEXT = {
   tr: (n) => ({ title: `📚 ${n} çalışmaya başladı`, body: 'Çalışma odasına gel, birlikte çalışın.' }),
   en: (n) => ({ title: `📚 ${n} started studying`, body: 'Join the study room and study together.' }),
@@ -31,7 +35,7 @@ const concat = (...a) => { const n = a.reduce((s, x) => s + x.length, 0); const 
 function cors(req) {
   const o = req.headers.get('Origin') || '';
   const ok = ORIGINS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
-  return ok ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' };
+  return ok ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' };
 }
 const json = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(req) } });
 
@@ -54,7 +58,7 @@ async function verifyIdToken(tok) {
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
   const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u.dec(s), enc.encode(`${h}.${p}`));
   if (!ok) throw new Error('sig');
-  return { uid: pay.sub, email: String(pay.email || '').toLowerCase(), name: String(pay.name || '') };
+  return { uid: pay.sub, email: String(pay.email || '').toLowerCase(), name: String(pay.name || ''), verified: pay.email_verified === true };
 }
 // Üyelik: Firestore kuralları room/members'ı sadece üyelere okutur.
 async function roomMembers(idToken) {
@@ -189,12 +193,58 @@ async function notify(req, env, u) {
   return json(req, { ok: true, sent, gone });
 }
 
+// ---------- Kütüphane (R2): yalnız sahip yükler / siler ----------
+async function ownerOnly(req) {
+  const m = /^Bearer (.+)$/.exec(req.headers.get('Authorization') || '');
+  if (!m) return null;
+  let u; try { u = await verifyIdToken(m[1]); } catch (e) { return null; }
+  return u.verified && u.email === OWNER ? u : null;
+}
+async function readIndex(env) {
+  const o = await env.NOTES.get('index.json');
+  if (!o) return [];
+  try { const j = JSON.parse(await o.text()); return Array.isArray(j) ? j : []; } catch (e) { return []; }
+}
+const writeIndex = (env, list) => env.NOTES.put('index.json', JSON.stringify(list), { httpMetadata: { contentType: 'application/json', cacheControl: 'no-cache' } });
+async function notesUpload(req, env) {
+  let fd; try { fd = await req.formData(); } catch (e) { return json(req, { error: 'bad-form' }, 400); }
+  const title = String(fd.get('title') || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  const file = fd.get('file');
+  if (!title) return json(req, { error: 'no-title' }, 400);
+  if (!file || typeof file === 'string' || typeof file.arrayBuffer !== 'function') return json(req, { error: 'no-file' }, 400);
+  if (file.size > NOTES_MAX) return json(req, { error: 'too-big', max: NOTES_MAX }, 413);
+  const buf = await file.arrayBuffer();
+  if (new TextDecoder().decode(new Uint8Array(buf.slice(0, 5))) !== '%PDF-') return json(req, { error: 'not-pdf' }, 415);
+  const id = Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+  await env.NOTES.put(`pdf/${id}.pdf`, buf, { httpMetadata: { contentType: 'application/pdf', cacheControl: 'public, max-age=3600' } });
+  const list = await readIndex(env);
+  const item = { id, title, file: `${NOTES_PUB}/pdf/${id}.pdf`, size: buf.byteLength, at: Date.now() };
+  list.push(item);
+  await writeIndex(env, list);
+  return json(req, { ok: true, item });
+}
+async function notesDelete(req, env, url) {
+  const id = String(url.searchParams.get('id') || '');
+  if (!/^[a-z0-9]{3,40}$/.test(id)) return json(req, { error: 'bad-id' }, 400);
+  const list = await readIndex(env);
+  const keep = list.filter((x) => x.id !== id);
+  if (keep.length === list.length) return json(req, { error: 'not-found' }, 404);
+  await writeIndex(env, keep);
+  await env.NOTES.delete(`pdf/${id}.pdf`);
+  return json(req, { ok: true });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     if (url.pathname === '/' ) return json(req, { ok: true, name: 'maxwell-hoca-api' });
     if (url.pathname === '/vapid' && req.method === 'GET') return json(req, { publicKey: (await vapidKeys(env)).publicKey });
+    if (url.pathname === '/notes' && (req.method === 'POST' || req.method === 'DELETE')) {
+      if (!env.NOTES) return json(req, { error: 'notes-not-configured' }, 503);
+      if (!(await ownerOnly(req))) return json(req, { error: 'unauthorized' }, 401);
+      return req.method === 'POST' ? notesUpload(req, env) : notesDelete(req, env, url);
+    }
     const u = await auth(req);
     if (!u) return json(req, { error: 'unauthorized' }, 401);
     if (url.pathname === '/turn' && req.method === 'GET') return turn(req, env);

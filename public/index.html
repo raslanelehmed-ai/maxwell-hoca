@@ -758,6 +758,15 @@
   .bk:focus-visible{box-shadow:0 0 0 3px #4a90e2,inset 3px 0 5px rgba(255,255,255,.14)}
   .bk span{position:absolute;inset:26px 3px 26px 3px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:15px;line-height:1.15;letter-spacing:.01em;overflow:hidden;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 1px rgba(0,0,0,.5)}
   .bk-empty{text-align:center;color:var(--mut);margin:18px 0;font-size:1.05rem}
+  .bk-up{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  .bk-up[hidden]{display:none}
+  .bk-up b{flex:1 1 100%}
+  .bk-up input[type=text]{flex:2 1 220px;min-height:39px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;background:var(--bg);color:var(--text)}
+  .bk-up input[type=file]{flex:2 1 220px;font:inherit;min-width:0}
+  .bk-bar{flex:1 1 100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+  .bk-bar i{display:block;height:100%;width:0;background:var(--green);transition:width .15s}
+  .bk-up p{flex:1 1 100%;margin:0;min-height:1.2em}
+  #bkDel{color:#a33}
   #bkView{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:0;width:min(980px,96vw);height:min(88vh,920px)}
   #bkView[open]{display:flex;flex-direction:column}
   #bkView::backdrop{background:rgba(0,0,0,.6)}
@@ -1098,11 +1107,19 @@ window.__gateTitle=function(state){
 
   
   <section id="libPage" aria-label="Kütüphane">
+    <form id="bkUp" class="bk-up" hidden autocomplete="off">
+      <b id="bkUpH">Yeni not ekle</b>
+      <input type="text" id="bkUpTitle" maxlength="140" required>
+      <input type="file" id="bkUpFile" accept="application/pdf,.pdf" required>
+      <button type="submit" id="bkUpBtn" class="pbtn pri"></button>
+      <div id="bkUpBar" class="bk-bar" hidden><i></i></div>
+      <p id="bkUpMsg" class="small" role="status"></p>
+    </form>
     <div class="bk-case"><div id="bkShelves" role="list"></div></div>
     <p id="bkEmpty" class="bk-empty" role="status" hidden>Henüz not eklenmedi</p>
   </section>
   <dialog id="bkView" aria-labelledby="bkT">
-    <div class="bk-top"><h2 id="bkT"></h2><div class="bk-btns"><a id="bkDl" class="pbtn pri" download></a><button type="button" id="bkX" class="pbtn"></button></div></div>
+    <div class="bk-top"><h2 id="bkT"></h2><div class="bk-btns"><a id="bkDl" class="pbtn pri" download></a><button type="button" id="bkDel" class="pbtn" hidden></button><button type="button" id="bkX" class="pbtn"></button></div></div>
     <div id="bkBody"></div>
     <p id="bkAlt" hidden><span id="bkAltT"></span> <a id="bkNew" target="_blank" rel="noopener"></a></p>
   </dialog>
@@ -2589,9 +2606,9 @@ window.__gateTitle=function(state){
 
   /* ---- Kütüphane: notes.json + notes/*.pdf'den otomatik oluşan herkese açık kitaplık ---- */
   var BK={notes:[],loaded:false,w:0};
-  var BKT={tr:{empty:'Henüz not eklenmedi',dl:'PDF\'yi indir',close:'Kapat',newTab:'Yeni sekmede aç',alt:'Bu tarayıcı PDF\'yi sayfa içinde gösteremiyor.',pdf:'PDF'},
-    en:{empty:'No notes added yet',dl:'Download PDF',close:'Close',newTab:'Open in new tab',alt:'This browser can\'t show the PDF inside the page.',pdf:'PDF'},
-    ar:{empty:'لم تتم إضافة ملاحظات بعد',dl:'تنزيل PDF',close:'إغلاق',newTab:'فتح في علامة تبويب جديدة',alt:'لا يستطيع هذا المتصفح عرض ملف PDF داخل الصفحة.',pdf:'PDF'}};
+  var BKT={tr:{empty:'Henüz not eklenmedi',dl:'PDF\'yi indir',close:'Kapat',newTab:'Yeni sekmede aç',alt:'Bu tarayıcı PDF\'yi sayfa içinde gösteremiyor.',pdf:'PDF',upH:'Yeni not ekle',upTitle:'Not başlığı',upBtn:'Yükle',upBusy:'Yükleniyor…',upOk:'Not eklendi.',upErr:'Yüklenemedi',upBig:'Dosya en fazla 50 MB olabilir.',upPdf:'Yalnızca PDF yüklenebilir.',upAuth:'Oturum geçersiz, sayfayı yenileyip tekrar dene.',del:'Sil',delAsk:'Bu not kalıcı olarak silinsin mi?'},
+    en:{empty:'No notes added yet',dl:'Download PDF',close:'Close',newTab:'Open in new tab',alt:'This browser can\'t show the PDF inside the page.',pdf:'PDF',upH:'Add a note',upTitle:'Note title',upBtn:'Upload',upBusy:'Uploading…',upOk:'Note added.',upErr:'Upload failed',upBig:'File can be at most 50 MB.',upPdf:'Only PDF files can be uploaded.',upAuth:'Session invalid, reload and try again.',del:'Delete',delAsk:'Delete this note permanently?'},
+    ar:{empty:'لم تتم إضافة ملاحظات بعد',dl:'تنزيل PDF',close:'إغلاق',newTab:'فتح في علامة تبويب جديدة',alt:'لا يستطيع هذا المتصفح عرض ملف PDF داخل الصفحة.',pdf:'PDF',upH:'إضافة ملاحظة',upTitle:'عنوان الملاحظة',upBtn:'رفع',upBusy:'جارٍ الرفع…',upOk:'تمت إضافة الملاحظة.',upErr:'فشل الرفع',upBig:'الحد الأقصى للملف 50 ميغابايت.',upPdf:'يمكن رفع ملفات PDF فقط.',upAuth:'الجلسة غير صالحة، أعد تحميل الصفحة.',del:'حذف',delAsk:'هل تريد حذف هذه الملاحظة نهائيًا؟'}};
   function bkT(k){return (BKT[(document.documentElement.lang||'tr').slice(0,2)]||BKT.tr)[k];}
   var BK_COLORS=['#7a2e2a','#2f5d46','#9a6a2e','#5a3d2b','#34566f','#8a4b2a','#6b5a2a','#4d3a63','#7d3b4a','#3e5a3a'];
   function bkHash(t){var h=2166136261; for(var i=0;i<t.length;i++){h^=t.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0;}
@@ -2603,10 +2620,12 @@ window.__gateTitle=function(state){
     if(!f||/^[a-z][a-z0-9+.-]*:/i.test(f)||f.indexOf('..')>=0||f.indexOf('\\')>=0||!/\.pdf$/i.test(f))return '';
     return f.split('/').map(encodeURIComponent).join('/');
   }
+  var BK_PUB='https://pub-186516abb20346e98fbf140e37dac26d.r2.dev';
+  function bkList(j){var a=Array.isArray(j)?j:(j&&Array.isArray(j.notes)?j.notes:[]), out=[]; a.forEach(function(n){var t=n&&typeof n.title==='string'?n.title.trim().slice(0,140):'', f=bkPath(n&&(n.file||n.path)); if(t&&f){var o={title:t,file:f}; if(n.id&&/^[a-z0-9]{3,40}$/.test(String(n.id))&&f.indexOf(BK_PUB+'/pdf/')===0)o.id=String(n.id); out.push(o);}}); return out;}
+  function bkFetch(u){return fetch(u+(u.indexOf('?')<0?'?':'&')+'v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});}
   function bkLoad(){
-    return fetch('notes.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}).then(function(j){
-      var a=Array.isArray(j)?j:(j&&Array.isArray(j.notes)?j.notes:[]), out=[];
-      a.forEach(function(n){var t=n&&typeof n.title==='string'?n.title.trim().slice(0,140):'', f=bkPath(n&&(n.file||n.path)); if(t&&f)out.push({title:t,file:f});});
+    return Promise.all([bkFetch('notes.json'),bkFetch(BK_PUB+'/index.json')]).then(function(r){
+      var seen={}, out=[]; bkList(r[0]).concat(bkList(r[1])).forEach(function(n){if(!seen[n.file]){seen[n.file]=1; out.push(n);}});
       BK.notes=out; BK.loaded=true;
     });
   }
@@ -2639,12 +2658,48 @@ window.__gateTitle=function(state){
     body.innerHTML='';
     if(bkCanInline()){var fr=document.createElement('iframe'); fr.title=n.title; fr.src=n.file; body.appendChild(fr); $('#bkAlt').hidden=true;}
     else{var p=document.createElement('p'); p.className='bk-note'; p.textContent=bkT('alt'); body.appendChild(p); $('#bkAlt').hidden=false; $('#bkAltT').textContent='';}
+    var db=$('#bkDel'); db.textContent=bkT('del'); db.dataset.id=n.id||''; db.hidden=!(n.id&&bkOwner());
     if(!d.open)d.showModal();
+  }
+  function bkOwner(){try{var u=window.firebase&&firebase.auth().currentUser, o=(window.SITE_CONFIG&&SITE_CONFIG.ownerEmail)||''; return !!(u&&o&&(u.email||'').toLowerCase()===o.toLowerCase()&&((window.SITE_CONFIG&&SITE_CONFIG.apiBase)||''));}catch(e){return false;}}
+  function bkApi(){return (window.SITE_CONFIG&&SITE_CONFIG.apiBase)||'';}
+  function bkUpUi(){
+    var f=$('#bkUp'); if(!f)return; f.hidden=!bkOwner(); if(f.hidden)return;
+    $('#bkUpH').textContent=bkT('upH'); $('#bkUpTitle').placeholder=bkT('upTitle'); if(!$('#bkUpBtn').disabled)$('#bkUpBtn').textContent=bkT('upBtn');
+  }
+  function bkUpMsg(t,bad){var m=$('#bkUpMsg'); m.textContent=t||''; m.style.color=bad?'#b3402a':'';}
+  function bkUpSubmit(e){
+    e.preventDefault(); if(!bkOwner())return;
+    var t=$('#bkUpTitle').value.trim(), fl=$('#bkUpFile').files[0]; if(!t||!fl)return;
+    if(fl.size>50*1024*1024){bkUpMsg(bkT('upBig'),true);return;}
+    if(!/\.pdf$/i.test(fl.name)&&fl.type!=='application/pdf'){bkUpMsg(bkT('upPdf'),true);return;}
+    var btn=$('#bkUpBtn'), bar=$('#bkUpBar'); btn.disabled=true; btn.textContent=bkT('upBusy'); bkUpMsg(''); bar.hidden=false; bar.firstChild.style.width='0';
+    var done=function(msg,bad){btn.disabled=false; btn.textContent=bkT('upBtn'); bar.hidden=true; bkUpMsg(msg,bad);};
+    firebase.auth().currentUser.getIdToken().then(function(tk){
+      var fd=new FormData(); fd.set('title',t); fd.set('file',fl);
+      var x=new XMLHttpRequest(); x.open('POST',bkApi()+'/notes'); x.setRequestHeader('Authorization','Bearer '+tk);
+      x.upload.onprogress=function(ev){if(ev.lengthComputable)bar.firstChild.style.width=Math.round(ev.loaded/ev.total*100)+'%';};
+      x.onerror=function(){done(bkT('upErr'),true);};
+      x.onload=function(){
+        if(x.status>=200&&x.status<300){$('#bkUp').reset(); done(bkT('upOk')); bkLoad().then(bkRender);}
+        else if(x.status===401)done(bkT('upAuth'),true);
+        else if(x.status===413)done(bkT('upBig'),true);
+        else if(x.status===415)done(bkT('upPdf'),true);
+        else done(bkT('upErr')+' ('+x.status+')',true);
+      };
+      x.send(fd);
+    }).catch(function(){done(bkT('upAuth'),true);});
+  }
+  function bkDelete(){
+    var id=$('#bkDel').dataset.id; if(!id||!bkOwner()||!window.confirm(bkT('delAsk')))return;
+    firebase.auth().currentUser.getIdToken().then(function(tk){return fetch(bkApi()+'/notes?id='+encodeURIComponent(id),{method:'DELETE',headers:{Authorization:'Bearer '+tk}});})
+      .then(function(r){ if(!r.ok)throw 0; $('#bkView').close(); return bkLoad().then(bkRender); }).catch(function(){window.alert(bkT('upErr'));});
   }
   (function(){
     var box=$('#bkShelves'); if(!box)return;
     box.addEventListener('click',function(e){var b=e.target.closest('.bk'); if(b)bkOpenBook(b.dataset.f);});
     $('#bkX').addEventListener('click',function(){$('#bkView').close();});
+    $('#bkUp').addEventListener('submit',bkUpSubmit); $('#bkDel').addEventListener('click',bkDelete);
     $('#bkDl').addEventListener('click',function(e){
       var a=this, h=a.getAttribute('href')||''; if(!/^https:\/\//i.test(h))return;
       e.preventDefault();
@@ -2652,11 +2707,12 @@ window.__gateTitle=function(state){
         var u=URL.createObjectURL(b), x=document.createElement('a'); x.href=u; x.download=a.getAttribute('download')||'not.pdf'; document.body.appendChild(x); x.click(); x.remove(); setTimeout(function(){URL.revokeObjectURL(u);},4000);
       }).catch(function(){var al=$('#bkAlt'); if(al)al.hidden=false;});
     });
-    $('#bkView').addEventListener('close',function(){$('#bkBody').innerHTML='';});
+    $('#bkView').addEventListener('close',function(){if(!$('#bkView').open)$('#bkBody').innerHTML='';});
     var t=null; window.addEventListener('resize',function(){clearTimeout(t); t=setTimeout(function(){if(Math.abs(box.clientWidth-BK.w)>2||true)bkRender();},120);});
-    document.documentElement.addEventListener('langchange',bkRender);
+    document.documentElement.addEventListener('langchange',function(){bkUpUi(); bkRender();});
+    try{firebase.auth().onAuthStateChanged(function(){bkUpUi();});}catch(e){}
   })();
-  window.__libOpen=function(){ if(BK.loaded){bkRender();} else {bkRender(); bkLoad().then(bkRender);} };
+  window.__libOpen=function(){ bkUpUi(); bkRender(); bkLoad().then(bkRender); };
 
   window.__roomSync=function(){roomSync(false);}; window.__roomSyncNow=function(){roomSync(true);};
   var ST={calisiyor:['çalışıyor','w'],mola:['molada','p'],soru:['soruya cevap bekliyor','q'],bosta:['boşta','i'],kapali:['sitede değil','i'],yalniz:['sitede','w']};
