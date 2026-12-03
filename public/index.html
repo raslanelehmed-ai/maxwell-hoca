@@ -741,6 +741,42 @@
     body[data-page="dm"].dm-sel .dm-side{display:none}
     #dmBack{display:inline-flex}
   }
+
+  /* Kütüphane: herkese açık ahşap kitaplık (notes.json + notes/*.pdf) */
+  #libPage{display:none}
+  body[data-page="lib"] #libPage{display:block}
+  body[data-page="lib"] .grid,body[data-page="lib"] #focusWrap,body[data-page="lib"] #homeDash,body[data-page="lib"] #whatsappInvite{display:none!important}
+  #sideNav [data-nav=lib]{box-shadow:inset 3px 0 0 #4a90e2}
+  @media(max-width:899px){#sideNav [data-nav=lib]{box-shadow:inset 0 -3px 0 #4a90e2}}
+  .bk-case{border:14px solid #5e3c20;border-radius:12px;background:linear-gradient(90deg,#2a1c12,#38271a 50%,#2a1c12);box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.25);min-height:62vh;padding:6px 0 0}
+  .bk-row{display:flex;align-items:flex-end;gap:5px;padding:20px 26px 0;min-height:236px}
+  .bk-board{height:18px;margin:0 -14px;background:linear-gradient(#c28a52,#9a6a3a 55%,#7a5028);box-shadow:0 5px 8px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.18)}
+  .bk{position:relative;flex:none;border:0;padding:0;cursor:pointer;border-radius:3px 3px 2px 2px;color:#fbf1d8;font-family:var(--serif,Georgia,serif);box-shadow:inset 3px 0 5px rgba(255,255,255,.14),inset -4px 0 6px rgba(0,0,0,.4),2px 0 3px rgba(0,0,0,.35);transition:transform .18s ease}
+  .bk::before,.bk::after{content:'';position:absolute;left:0;right:0;height:5px;background:rgba(233,196,106,.85);box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+  .bk::before{top:12px}.bk::after{bottom:12px}
+  .bk:hover,.bk:focus-visible{transform:translateY(-9px);outline:none}
+  .bk:focus-visible{box-shadow:0 0 0 3px #4a90e2,inset 3px 0 5px rgba(255,255,255,.14)}
+  .bk span{position:absolute;inset:26px 3px 26px 3px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:15px;line-height:1.15;letter-spacing:.01em;overflow:hidden;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+  .bk-empty{text-align:center;color:var(--mut);margin:18px 0;font-size:1.05rem}
+  #bkView{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:0;width:min(980px,96vw);height:min(88vh,920px)}
+  #bkView[open]{display:flex;flex-direction:column}
+  #bkView::backdrop{background:rgba(0,0,0,.6)}
+  .bk-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .bk-top h2{margin:0;font:700 1.15rem var(--sans);overflow-wrap:anywhere;flex:1 1 200px}
+  .bk-btns{display:flex;gap:8px;flex-wrap:wrap}
+  #bkBody{flex:1;min-height:0;display:flex}
+  #bkBody iframe{flex:1;width:100%;height:100%;border:0;background:#fff}
+  #bkAlt{margin:0;padding:12px 16px;border-top:1px solid var(--line);font-size:.92rem}
+  #bkAlt a{color:#6fb1ff;font-weight:700}
+  #bkDl,#bkDl:hover{text-decoration:none}
+  #bkBody .bk-note{margin:auto;padding:24px;text-align:center;color:var(--mut);max-width:40ch}
+  @media(max-width:899px){
+    .bk-case{border-width:9px}
+    .bk-row{padding:16px 12px 0;gap:4px;min-height:224px}
+    .bk span{font-size:15.5px}
+    #bkView{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0}
+  }
+
 </style>
 <script>
 /* ==== SİTE AYARLARI (Firebase konsolundan kopyalanan değerler) ==== */
@@ -773,6 +809,7 @@ window.SITE_CONFIG={
     <button type="button" data-nav="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span class="l">Görevler</span><span class="s">Görevler</span></button>
     <button type="button" data-nav="focus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="l">Odak oturumu</span><span class="s">Odak</span></button>
     <button type="button" data-nav="room"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.6 4.6 0 0 1 21 19"/></svg><span class="l">Çalışma odası</span><span class="s">Oda</span></button>
+    <button type="button" data-nav="lib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h4v15H5zM11 4.5h4v15h-4z"/><path d="m16.7 5.3 3.7 1-3.4 13.2-3.7-1"/></svg><span class="l">Kütüphane</span><span class="s">Kitap</span></button>
     <button type="button" data-nav="dm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h-.5A2.5 2.5 0 0 1 4 13.5Z"/><path d="M8.5 9h7M8.5 12h4"/></svg><span class="l">Mesajlar</span><span class="s">Mesaj</span></button>
     <button type="button" data-nav="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5 4 21l3.2-1.3A8 8 0 1 0 5 18.5Z"/></svg><span class="l">Sohbet</span><span class="s">Sohbet</span></button>
     <button type="button" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="l">Ayarlar</span><span class="s">Ayarlar</span></button>
@@ -1060,6 +1097,15 @@ window.__gateTitle=function(state){
   </div>
 
   
+  <section id="libPage" aria-label="Kütüphane">
+    <div class="bk-case"><div id="bkShelves" role="list"></div></div>
+    <p id="bkEmpty" class="bk-empty" role="status" hidden>Henüz not eklenmedi</p>
+  </section>
+  <dialog id="bkView" aria-labelledby="bkT">
+    <div class="bk-top"><h2 id="bkT"></h2><div class="bk-btns"><a id="bkDl" class="pbtn pri" download></a><button type="button" id="bkX" class="pbtn"></button></div></div>
+    <div id="bkBody"></div>
+    <p id="bkAlt" hidden><span id="bkAltT"></span> <a id="bkNew" target="_blank" rel="noopener"></a></p>
+  </dialog>
   <section id="dmPage" aria-label="Mesajlar">
     <div class="dm-side"><div class="dm-h" id="dmListHead">Kiminle yazışmak istiyorsun?</div><div id="dmList"></div></div>
     <div class="dm-main">
@@ -2540,6 +2586,69 @@ window.__gateTitle=function(state){
     document.addEventListener('visibilitychange',function(){if(!document.hidden)dmRender();});
   })();
   window.__dmRender=dmRender; window.__dmOpen=function(){dmListen(); dmRender();};
+
+  /* ---- Kütüphane: notes.json + notes/*.pdf'den otomatik oluşan herkese açık kitaplık ---- */
+  var BK={notes:[],loaded:false,w:0};
+  var BKT={tr:{empty:'Henüz not eklenmedi',dl:'PDF\'yi indir',close:'Kapat',newTab:'Yeni sekmede aç',alt:'Bu tarayıcı PDF\'yi sayfa içinde gösteremiyor.',pdf:'PDF'},
+    en:{empty:'No notes added yet',dl:'Download PDF',close:'Close',newTab:'Open in new tab',alt:'This browser can\'t show the PDF inside the page.',pdf:'PDF'},
+    ar:{empty:'لم تتم إضافة ملاحظات بعد',dl:'تنزيل PDF',close:'إغلاق',newTab:'فتح في علامة تبويب جديدة',alt:'لا يستطيع هذا المتصفح عرض ملف PDF داخل الصفحة.',pdf:'PDF'}};
+  function bkT(k){return (BKT[(document.documentElement.lang||'tr').slice(0,2)]||BKT.tr)[k];}
+  var BK_COLORS=['#7a2e2a','#2f5d46','#9a6a2e','#5a3d2b','#34566f','#8a4b2a','#6b5a2a','#4d3a63','#7d3b4a','#3e5a3a'];
+  function bkHash(t){var h=2166136261; for(var i=0;i<t.length;i++){h^=t.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0;}
+  function bkPath(f){
+    f=String(f||'').trim(); try{f=decodeURIComponent(f);}catch(e){}
+    f=f.replace(/^(\.\/)+/,'').replace(/^\/+/,'');
+    if(!f||/^[a-z][a-z0-9+.-]*:/i.test(f)||f.indexOf('..')>=0||f.indexOf('\\')>=0||!/\.pdf$/i.test(f))return '';
+    return f.split('/').map(encodeURIComponent).join('/');
+  }
+  function bkLoad(){
+    return fetch('notes.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}).then(function(j){
+      var a=Array.isArray(j)?j:(j&&Array.isArray(j.notes)?j.notes:[]), out=[];
+      a.forEach(function(n){var t=n&&typeof n.title==='string'?n.title.trim().slice(0,140):'', f=bkPath(n&&(n.file||n.path)); if(t&&f)out.push({title:t,file:f});});
+      BK.notes=out; BK.loaded=true;
+    });
+  }
+  function bkDims(n){var h=bkHash(n.title), mobile=window.innerWidth<900; return {w:(mobile?50:46)+(h%5)*(mobile?5:6), h:(mobile?184:176)+((h>>>3)%5)*9, c:BK_COLORS[(h>>>6)%BK_COLORS.length]};}
+  function bkRender(){
+    var box=$('#bkShelves'); if(!box||document.body.dataset.page!=='lib')return;
+    var W=box.clientWidth; if(!W)return; BK.w=W;
+    var mobile=window.innerWidth<900, pad=mobile?24:52, gap=mobile?4:5, rows=[[]], cur=0;
+    BK.notes.forEach(function(n){var d=bkDims(n); if(rows[rows.length-1].length&&cur+d.w+gap>W-pad){rows.push([]);cur=0;} rows[rows.length-1].push({n:n,d:d}); cur+=d.w+gap;});
+    var minRows=Math.max(rows.length,BK.notes.length?rows.length:3);
+    while(rows.length<minRows)rows.push([]);
+    box.innerHTML='';
+    rows.forEach(function(r){
+      var row=document.createElement('div'); row.className='bk-row'; row.setAttribute('role','presentation');
+      r.forEach(function(x){
+        var b=document.createElement('button'); b.type='button'; b.className='bk'; b.setAttribute('role','listitem'); b.setAttribute('aria-label',x.n.title); b.title=x.n.title; b.dataset.f=x.n.file;
+        b.style.cssText='width:'+x.d.w+'px;height:'+x.d.h+'px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.07) 18%,rgba(0,0,0,.12) 80%,rgba(0,0,0,.35)),'+x.d.c;
+        var sp=document.createElement('span'); sp.textContent=x.n.title; b.appendChild(sp); row.appendChild(b);
+      });
+      box.appendChild(row); var bd=document.createElement('div'); bd.className='bk-board'; box.appendChild(bd);
+    });
+    $('#bkEmpty').textContent=bkT('empty'); $('#bkEmpty').hidden=BK.notes.length>0;
+  }
+  function bkCanInline(){var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); return navigator.pdfViewerEnabled!==false&&!ios;}
+  function bkOpenBook(file){
+    var n=BK.notes.filter(function(x){return x.file===file;})[0]; if(!n)return;
+    var d=$('#bkView'), body=$('#bkBody'), dl=$('#bkDl'), nw=$('#bkNew');
+    $('#bkT').textContent=n.title; dl.textContent=bkT('dl'); $('#bkX').textContent=bkT('close'); nw.textContent=bkT('newTab'); $('#bkAltT').textContent=bkT('alt');
+    dl.href=n.file; dl.setAttribute('download',(n.title.replace(/[\\/:*?"<>|]+/g,' ').trim()||'not')+'.pdf'); nw.href=n.file;
+    body.innerHTML='';
+    if(bkCanInline()){var fr=document.createElement('iframe'); fr.title=n.title; fr.src=n.file; body.appendChild(fr); $('#bkAlt').hidden=true;}
+    else{var p=document.createElement('p'); p.className='bk-note'; p.textContent=bkT('alt'); body.appendChild(p); $('#bkAlt').hidden=false; $('#bkAltT').textContent='';}
+    if(!d.open)d.showModal();
+  }
+  (function(){
+    var box=$('#bkShelves'); if(!box)return;
+    box.addEventListener('click',function(e){var b=e.target.closest('.bk'); if(b)bkOpenBook(b.dataset.f);});
+    $('#bkX').addEventListener('click',function(){$('#bkView').close();});
+    $('#bkView').addEventListener('close',function(){$('#bkBody').innerHTML='';});
+    var t=null; window.addEventListener('resize',function(){clearTimeout(t); t=setTimeout(function(){if(Math.abs(box.clientWidth-BK.w)>2||true)bkRender();},120);});
+    document.documentElement.addEventListener('langchange',bkRender);
+  })();
+  window.__libOpen=function(){ if(BK.loaded){bkRender();} else {bkRender(); bkLoad().then(bkRender);} };
+
   window.__roomSync=function(){roomSync(false);}; window.__roomSyncNow=function(){roomSync(true);};
   var ST={calisiyor:['çalışıyor','w'],mola:['molada','p'],soru:['soruya cevap bekliyor','q'],bosta:['boşta','i'],kapali:['sitede değil','i'],yalniz:['sitede','w']};
   function stLabel(k){return T({calisiyor:'s_work',mola:'s_pause',soru:'s_q',bosta:'s_idle',yalniz:'s_online',kapali:'s_off'}[k]||'s_off');}
@@ -4158,7 +4267,7 @@ window.__gateTitle=function(state){
     var d=L[(document.documentElement.lang||'tr').slice(0,2)]||L.tr;
     keys.forEach(function(k,i){var b=nav.querySelector('[data-nav='+k+']');b.querySelector('.l').textContent=d[i];b.querySelector('.s').textContent=d[i+6];b.setAttribute('aria-label',d[i]);});
     nav.setAttribute('aria-label',d[12]);
-    var dn=nav.querySelector('[data-nav=dm]'); if(dn){var DL=lbl('dm'); dn.querySelector('.l').textContent=DL; dn.querySelector('.s').textContent=DL; dn.setAttribute('aria-label',DL);}
+    ['dm','lib'].forEach(function(k){var dn=nav.querySelector('[data-nav='+k+']'); if(dn){var DL=lbl(k); dn.querySelector('.l').textContent=DL; dn.querySelector('.s').textContent=DL; dn.setAttribute('aria-label',DL);}});
     var an=nav.querySelector('[data-nav=admin]'); if(an){var A={tr:'Yönetim',en:'Admin',ar:'الإدارة'}[(document.documentElement.lang||'tr').slice(0,2)]||'Yönetim'; an.querySelector('.l').textContent=A; an.querySelector('.s').textContent=A; an.setAttribute('aria-label',A);}
     syncToggle(); heading();
     var g=document.getElementById('gate'); if(g&&!g.hidden&&window.__gateTitle){var gt=document.getElementById('gateTitle');if(gt)gt.innerHTML=window.__gateTitle(g.dataset.state||'wait');}
@@ -4168,7 +4277,7 @@ window.__gateTitle=function(state){
   function focusMode(){return document.body.classList.contains('focus');}
   function drawerOpen(){var c=$('#chatCol');return c&&c.classList.contains('open');}
   function closeSettings(){var d=$('#settingsDialog');if(d&&d.open){var c=$('#settingsClose');if(c)c.click();else d.close();}}
-  function lbl(k){if(k==='dm')return ({tr:'Mesajlar',en:'Messages',ar:'الرسائل'})[(document.documentElement.lang||'tr').slice(0,2)]||'Mesajlar'; var d=L[(document.documentElement.lang||'tr').slice(0,2)]||L.tr; return d[keys.indexOf(k)];}
+  function lbl(k){var X={dm:{tr:'Mesajlar',en:'Messages',ar:'الرسائل'},lib:{tr:'Kütüphane',en:'Library',ar:'المكتبة'}}[k]; if(X)return X[(document.documentElement.lang||'tr').slice(0,2)]||X.tr; var d=L[(document.documentElement.lang||'tr').slice(0,2)]||L.tr; return d[keys.indexOf(k)];}
   window.__navLabel=lbl;
   function P(k,p){return window.__pg?window.__pg(k,p):'';}
   function heading(){
@@ -4196,6 +4305,7 @@ window.__gateTitle=function(state){
     tasks:function(){go('tasks');},
     room:function(){go('room');},
     dm:function(){go('dm'); if(window.__dmOpen)window.__dmOpen();},
+    lib:function(){go('lib'); if(window.__libOpen)window.__libOpen();},
     chat:function(){closeSettings(); if(drawerOpen()){$('#drawerClose').click();} else {$('#chatFab').click();} },
     settings:function(){var d=$('#settingsDialog'); if(d&&d.open)return; var o=$('#settingsOpen'); if(o)o.click();},
     admin:function(){closeSettings(); var d=$('#adminDialog'); if(!d||d.open)return; if(window.__renderAdmin)window.__renderAdmin(); d.showModal();}
