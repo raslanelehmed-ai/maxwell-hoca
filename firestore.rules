@@ -50,6 +50,17 @@ service cloud.firestore {
         && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 5
         && (!('lang' in request.resource.data) || request.resource.data.lang in ['tr', 'en', 'ar']);
     }
+    // Özel mesajlar: dms/{uidA_uidB}/msgs/{id}. Sadece iki konuşanın okuyabildiği ve yazabildiği kayıt.
+    match /dms/{pair}/msgs/{id} {
+      allow read: if isMember() && request.auth.uid in pair.split('_');
+      allow create: if isMember() && request.auth.uid in pair.split('_')
+        && request.resource.data.keys().hasOnly(['from', 'text', 'at'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+        && request.resource.data.at is number;
+      allow delete: if isMember() && resource.data.from == request.auth.uid;
+    }
     // Çalışma durumu: sadece onaylılar görür, herkes sadece kendisininkini yazar
     match /status/{uid} {
       allow read: if isMember();
