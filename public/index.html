@@ -4233,9 +4233,17 @@ window.__gateTitle=function(state){
   // Yeni sürüm: sayfanın ETag'i değişince haber ver (oturumu bölmemek için kendiliğinden yenilemez)
   var first=null, box=document.getElementById('appUpdate'), dismissed=null;
   function tag(){return fetch('./?v='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')):null;}).catch(function(){return null;});}
-  function check(){tag().then(function(t){if(!t)return;if(first===null){first=t;return;}if(t!==first&&t!==dismissed)box.hidden=false;});}
+  // Sürüm numarası: yayın sırasında __BUILD__ yerine commit kodu yazılır; sunucudaki version.json ile karşılaştırılır (ETag değişkenliğinden etkilenmez)
+  var BUILD='__BUILD__';
+  function check(){
+    if(BUILD!=='__BUILD__'){
+      fetch('version.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var v=j&&j.v; if(v&&v!==BUILD&&v!==dismissed)box.hidden=false;}).catch(function(){});
+      return;
+    }
+    tag().then(function(t){if(!t)return;if(first===null){first=t;return;}if(t!==first&&t!==dismissed)box.hidden=false;});
+  }
   document.getElementById('appUpdateBtn').onclick=function(){location.reload();};
-  document.getElementById('appUpdateLater').onclick=function(){box.hidden=true;tag().then(function(t){dismissed=t;});};
+  document.getElementById('appUpdateLater').onclick=function(){box.hidden=true; if(BUILD!=='__BUILD__'){fetch('version.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){dismissed=j&&j.v;}).catch(function(){});} else tag().then(function(t){dismissed=t;});};
   check(); setInterval(check,10*60*1000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
 })();

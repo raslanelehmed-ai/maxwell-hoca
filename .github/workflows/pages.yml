@@ -20,6 +20,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Sürüm numarasını yaz
+        run: |
+          sed -i "s/var BUILD='__BUILD__'/var BUILD='${GITHUB_SHA}'/" public/index.html
+          printf '{"v":"%s"}' "${GITHUB_SHA}" > public/version.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
