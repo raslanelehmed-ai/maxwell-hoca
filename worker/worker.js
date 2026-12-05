@@ -5,8 +5,11 @@
 //  POST /unsubscribe → bu cihazın kaydını sil         (body: {endpoint})
 //  POST /notify      → "çalışmaya başladım" bildirimi gönder (diğer üyelere)
 //  POST /test        → kişinin kendi cihazlarına deneme bildirimi
-//  POST /notes       → (yalnız sahip) Kütüphane'ye PDF yükle   (multipart: title, file)
-//  DELETE /notes?id= → (yalnız sahip) Kütüphane'den notu sil
+//  POST /notes/book        → (yalnız sahip) yeni kitap        (JSON: {title})
+//  POST /notes/file?book=  → (yalnız sahip) kitaba PDF ekle   (multipart: file, title?)
+//  DELETE /notes/file?book=&id= → (yalnız sahip) kitaptan PDF sil
+//  DELETE /notes/book?id=  → (yalnız sahip) kitabı tüm PDF'leriyle sil (eski: DELETE /notes?id=)
+//  POST /notes             → (yalnız sahip) eski yol: tek PDF'li kitap (multipart: title, file)
 // Her istekte Firebase kimlik belirteci (Authorization: Bearer <idToken>) doğrulanır;
 // üyelik, Firestore kuralları üzerinden (room/members okunabiliyor mu) kontrol edilir.
 // Gerekli bağlamalar: KV (KV namespace), NOTES (R2 bucket: maxwell-notes), TURN_KEY_ID, TURN_KEY_API_TOKEN (gizli).
@@ -194,43 +197,96 @@ async function notify(req, env, u) {
 }
 
 // ---------- Kütüphane (R2): yalnız sahip yükler / siler ----------
+// index.json = [{ id, title, at, files: [{ id, title, file, size, at }] }]  (kitaplar ve içindeki PDF'ler)
 async function ownerOnly(req) {
   const m = /^Bearer (.+)$/.exec(req.headers.get('Authorization') || '');
   if (!m) return null;
   let u; try { u = await verifyIdToken(m[1]); } catch (e) { return null; }
   return u.verified && u.email === OWNER ? u : null;
 }
+const newId = () => Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+const cleanTitle = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+const ID_RE = /^[a-z0-9]{3,40}$/;
 async function readIndex(env) {
   const o = await env.NOTES.get('index.json');
   if (!o) return [];
-  try { const j = JSON.parse(await o.text()); return Array.isArray(j) ? j : []; } catch (e) { return []; }
+  let j; try { j = JSON.parse(await o.text()); } catch (e) { return []; }
+  if (!Array.isArray(j)) return [];
+  // Eski biçim (tek PDF'li not) → tek dosyalı kitap
+  return j.map((x) => (Array.isArray(x.files) ? x : { id: x.id, title: x.title, at: x.at, files: x.file ? [{ id: x.id, title: x.title, file: x.file, size: x.size, at: x.at }] : [] }));
 }
 const writeIndex = (env, list) => env.NOTES.put('index.json', JSON.stringify(list), { httpMetadata: { contentType: 'application/json', cacheControl: 'no-cache' } });
-async function notesUpload(req, env) {
-  let fd; try { fd = await req.formData(); } catch (e) { return json(req, { error: 'bad-form' }, 400); }
-  const title = String(fd.get('title') || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+async function readPdf(req) {
+  let fd; try { fd = await req.formData(); } catch (e) { return { err: json(req, { error: 'bad-form' }, 400) }; }
   const file = fd.get('file');
-  if (!title) return json(req, { error: 'no-title' }, 400);
-  if (!file || typeof file === 'string' || typeof file.arrayBuffer !== 'function') return json(req, { error: 'no-file' }, 400);
-  if (file.size > NOTES_MAX) return json(req, { error: 'too-big', max: NOTES_MAX }, 413);
+  if (!file || typeof file === 'string' || typeof file.arrayBuffer !== 'function') return { err: json(req, { error: 'no-file' }, 400) };
+  if (file.size > NOTES_MAX) return { err: json(req, { error: 'too-big', max: NOTES_MAX }, 413) };
   const buf = await file.arrayBuffer();
-  if (new TextDecoder().decode(new Uint8Array(buf.slice(0, 5))) !== '%PDF-') return json(req, { error: 'not-pdf' }, 415);
-  const id = Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+  if (new TextDecoder().decode(new Uint8Array(buf.slice(0, 5))) !== '%PDF-') return { err: json(req, { error: 'not-pdf' }, 415) };
+  const title = cleanTitle(fd.get('title')) || cleanTitle(String(file.name || '').replace(/\.pdf$/i, '').replace(/[_]+/g, ' ')) || 'PDF';
+  return { buf, title, bookTitle: cleanTitle(fd.get('bookTitle')) };
+}
+async function putPdf(env, buf, title) {
+  const id = newId();
   await env.NOTES.put(`pdf/${id}.pdf`, buf, { httpMetadata: { contentType: 'application/pdf', cacheControl: 'public, max-age=3600' } });
+  return { id, title, file: `${NOTES_PUB}/pdf/${id}.pdf`, size: buf.byteLength, at: Date.now() };
+}
+// POST /notes/book  {title} → boş kitap
+async function bookCreate(req, env) {
+  let b; try { b = await req.json(); } catch (e) { return json(req, { error: 'bad-json' }, 400); }
+  const title = cleanTitle(b && b.title);
+  if (!title) return json(req, { error: 'no-title' }, 400);
   const list = await readIndex(env);
-  const item = { id, title, file: `${NOTES_PUB}/pdf/${id}.pdf`, size: buf.byteLength, at: Date.now() };
-  list.push(item);
+  const book = { id: newId(), title, at: Date.now(), files: [] };
+  list.push(book);
+  await writeIndex(env, list);
+  return json(req, { ok: true, book });
+}
+// POST /notes/file?book=ID  (multipart: file, title?) → kitaba PDF ekle
+async function fileAdd(req, env, url) {
+  const bid = String(url.searchParams.get('book') || '');
+  if (!ID_RE.test(bid)) return json(req, { error: 'bad-id' }, 400);
+  if (!(await readIndex(env)).some((x) => x.id === bid)) return json(req, { error: 'not-found' }, 404);
+  const r = await readPdf(req); if (r.err) return r.err;
+  const item = await putPdf(env, r.buf, r.title);
+  const list = await readIndex(env); // yükleme sürerken liste değişmiş olabilir: yeniden oku
+  const book = list.find((x) => x.id === bid);
+  if (!book) { await env.NOTES.delete(`pdf/${item.id}.pdf`); return json(req, { error: 'not-found' }, 404); }
+  book.files.push(item);
   await writeIndex(env, list);
   return json(req, { ok: true, item });
 }
-async function notesDelete(req, env, url) {
-  const id = String(url.searchParams.get('id') || '');
-  if (!/^[a-z0-9]{3,40}$/.test(id)) return json(req, { error: 'bad-id' }, 400);
+// POST /notes  (multipart: title, file) → eski yol: tek dosyalı yeni kitap
+async function notesUpload(req, env) {
+  const r = await readPdf(req); if (r.err) return r.err;
+  const item = await putPdf(env, r.buf, r.title);
   const list = await readIndex(env);
-  const keep = list.filter((x) => x.id !== id);
-  if (keep.length === list.length) return json(req, { error: 'not-found' }, 404);
-  await writeIndex(env, keep);
-  await env.NOTES.delete(`pdf/${id}.pdf`);
+  const book = { id: item.id, title: r.bookTitle || r.title, at: item.at, files: [item] };
+  list.push(book);
+  await writeIndex(env, list);
+  return json(req, { ok: true, book });
+}
+// DELETE /notes/file?book=ID&id=FID → kitaptan dosya sil
+async function fileDelete(req, env, url) {
+  const bid = String(url.searchParams.get('book') || ''), fid = String(url.searchParams.get('id') || '');
+  if (!ID_RE.test(bid) || !ID_RE.test(fid)) return json(req, { error: 'bad-id' }, 400);
+  const list = await readIndex(env);
+  const book = list.find((x) => x.id === bid);
+  if (!book || !book.files.some((f) => f.id === fid)) return json(req, { error: 'not-found' }, 404);
+  book.files = book.files.filter((f) => f.id !== fid);
+  await writeIndex(env, list);
+  await env.NOTES.delete(`pdf/${fid}.pdf`);
+  return json(req, { ok: true });
+}
+// DELETE /notes?id=ID  veya  /notes/book?id=ID → kitabı içindeki tüm dosyalarla sil
+async function bookDelete(req, env, url) {
+  const id = String(url.searchParams.get('id') || '');
+  if (!ID_RE.test(id)) return json(req, { error: 'bad-id' }, 400);
+  const list = await readIndex(env);
+  const book = list.find((x) => x.id === id);
+  if (!book) return json(req, { error: 'not-found' }, 404);
+  await writeIndex(env, list.filter((x) => x.id !== id));
+  for (const f of book.files) if (ID_RE.test(String(f.id || ''))) await env.NOTES.delete(`pdf/${f.id}.pdf`);
   return json(req, { ok: true });
 }
 
@@ -240,10 +296,15 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     if (url.pathname === '/' ) return json(req, { ok: true, name: 'maxwell-hoca-api' });
     if (url.pathname === '/vapid' && req.method === 'GET') return json(req, { publicKey: (await vapidKeys(env)).publicKey });
-    if (url.pathname === '/notes' && (req.method === 'POST' || req.method === 'DELETE')) {
+    if (/^\/notes(\/(book|file))?$/.test(url.pathname) && (req.method === 'POST' || req.method === 'DELETE')) {
       if (!env.NOTES) return json(req, { error: 'notes-not-configured' }, 503);
       if (!(await ownerOnly(req))) return json(req, { error: 'unauthorized' }, 401);
-      return req.method === 'POST' ? notesUpload(req, env) : notesDelete(req, env, url);
+      const k = req.method + ' ' + url.pathname;
+      if (k === 'POST /notes/book') return bookCreate(req, env);
+      if (k === 'POST /notes/file') return fileAdd(req, env, url);
+      if (k === 'POST /notes') return notesUpload(req, env);
+      if (k === 'DELETE /notes/file') return fileDelete(req, env, url);
+      return bookDelete(req, env, url);
     }
     const u = await auth(req);
     if (!u) return json(req, { error: 'unauthorized' }, 401);
