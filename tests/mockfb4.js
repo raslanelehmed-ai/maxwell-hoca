@@ -36,6 +36,7 @@
     function changes(prev,now){var out=[];now.forEach(function(s){out.push({type:prev[s.id]?'modified':'added',doc:s})});return out}
     return {doc:function(id){return docRef(c+'/'+(id||Math.random().toString(36).slice(2)))},
       where:function(f,op,v){return coll(c,[f,v])},
+      orderBy:function(){return coll(c,filt)},limit:function(){return coll(c,filt)},
       get:function(){var a=list();return Promise.resolve({forEach:function(fn){a.forEach(fn)},docs:a,size:a.length,empty:!a.length})},
       onSnapshot:function(ok){var prev={};var f=function(){var a=list();var s={docs:a,size:a.length,empty:!a.length,forEach:function(fn){a.forEach(fn)},docChanges:function(){return changes(prev,a)}};ok(s);prev={};a.forEach(function(x){prev[x.id]=1})};DB.subs.push(f);setTimeout(f,5);return function(){var i=DB.subs.indexOf(f);if(i>=0)DB.subs.splice(i,1)}}}}
   var fs={doc:docRef,collection:function(c){return coll(c)},
