@@ -34,7 +34,7 @@ Arkadaşlarla birlikte ders çalışma (body-doubling) sitesi. Sahibi: Raslan El
 
 ## Test
 - Gerçek Firebase'e dokunmadan test: `python3 tests/make_test_page.py` → `tests/test.html` (sahte Firebase `tests/mockfb3.js`, veriyi localStorage'da tutar; `?uid=u1` ile kullanıcı seçilir).
-- `cd tests && python3 -m http.server 8765` ile sun; Playwright + Chrome (`--use-fake-device-for-media-stream`) ile iki kullanıcı açılabilir. Örnek: `tests/test_kamera_izleyici.py`.
+- `cd tests && python3 -m http.server 8765` ile sun; Playwright + Chrome (`--use-fake-device-for-media-stream`) ile iki kullanıcı açılabilir. Örnek: `tests/test_kamera_izleyici.py` (bulut ortamında: `pip install playwright` ve `xvfb-run -a python3 tests/test_kamera_izleyici.py`; sonunda "SONUÇ: HEPSİ GEÇTİ" yazmalı).
 - Değişiklikten sonra kamera/mikrofon/özel konuşma bozulmadı mı kontrol et.
 
 ## Açık işler

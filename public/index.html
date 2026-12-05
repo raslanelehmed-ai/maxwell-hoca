@@ -3839,6 +3839,7 @@ window.__gateTitle=function(state){
       .catch(function(){});
   };
   setInterval(function(){if(window.__loadTurn)window.__loadTurn();},12*3600*1000);
+  var pCache={}; /* kamera kutularındaki isimler için profil önbelleği */
   var V={asked:{},noMic:false,on:false,stream:null,sid:Math.random().toString(36).slice(2,10),peers:{},pres:{},micOn:false,hb:null,listening:false};
   function inCall(){return !!store.active&&mode()==='oda'&&!!R.db&&!!R.me;}
   function hasCam(k){return !!(V.pres[k]&&V.pres[k].cam!==false);}
