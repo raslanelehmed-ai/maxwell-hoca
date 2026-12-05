@@ -10,10 +10,10 @@ Arkadaşlarla birlikte ders çalışma (body-doubling) sitesi. Sahibi: Raslan El
 - Site: https://raslanelehmed-ai.github.io/maxwell-hoca/ — `public/` klasörü, `main`'e push edilince GitHub Actions ile GitHub Pages'e yayınlanır.
 - `public/index.html`: tüm site tek dosyada (HTML + CSS + JS). Firebase compat SDK 10.12.2 (Google girişi + Firestore).
 - `public/sw.js`: service worker (önbellek yok; push bildirimi ve bildirime tıklama).
-- `public/notes.json`, `public/notes/`: Kütüphane (PDF notlar).
+- `public/notes.json`, `public/notes/`: Kütüphane (PDF notlar). Asıl kitaplar R2'de: `index.json` = `[{id,title,files:[{id,title,file}]}]` (kitap içinde birden çok PDF); PDF'ler `pdf/<id>.pdf`.
 - `firestore.rules`: Firestore kuralları. **Firebase konsolunda yayınlamadan önce Raslan'dan onay al.**
-- `worker/worker.js`: Cloudflare Worker `maxwell-hoca-api` (https://maxwell-hoca-api.raslanelehmed.workers.dev). Depodan otomatik yayınlanmaz; Cloudflare panelindeki düzenleyiciye yapıştırılıp Deploy edilir.
-  - Uç noktalar: `/vapid`, `/subscribe`, `/unsubscribe`, `/notify` (20 dk sınır), `/test`, `/turn`, `/notes` (yalnız sahip).
+- `worker/worker.js`: Cloudflare Worker `maxwell-hoca-api` (https://maxwell-hoca-api.raslanelehmed.workers.dev). Depodan otomatik yayınlanmaz; Cloudflare panelindeki düzenleyiciye yapıştırılıp Deploy edilir. Sitedeki yeni bir özellik Worker'a da dokunuyorsa Worker'ı da yayınlamayı unutma (yoksa site 404 alır).
+  - Uç noktalar: `/vapid`, `/subscribe`, `/unsubscribe`, `/notify` (20 dk sınır), `/test`, `/turn`, `/notes`, `/notes/book`, `/notes/file` (kütüphane, yalnız sahip).
   - Her istek Firebase ID token'ı ile doğrulanır; üyelik Firestore `room/members` okunabiliyor mu diye kontrol edilir.
   - Bağlamalar: `KV` (maxwell-hoca-kv), `NOTES` (R2), `TURN_KEY_ID` (düz), `TURN_KEY_API_TOKEN` (Secret).
 - Cloudflare Realtime TURN aktif (ayda 1000 GB ücretsiz). Kameralar 250 kbps / 15 fps ile sınırlı.
@@ -35,6 +35,7 @@ Arkadaşlarla birlikte ders çalışma (body-doubling) sitesi. Sahibi: Raslan El
 ## Test
 - Gerçek Firebase'e dokunmadan test: `python3 tests/make_test_page.py` → `tests/test.html` (sahte Firebase `tests/mockfb3.js`, veriyi localStorage'da tutar; `?uid=u1` ile kullanıcı seçilir).
 - `cd tests && python3 -m http.server 8765` ile sun; Playwright + Chrome (`--use-fake-device-for-media-stream`) ile iki kullanıcı açılabilir. Örnek: `tests/test_kamera_izleyici.py` (bulut ortamında: `pip install playwright` ve `xvfb-run -a python3 tests/test_kamera_izleyici.py`; sonunda "SONUÇ: HEPSİ GEÇTİ" yazmalı).
+- Kütüphane testi: `node tests/fake_api.mjs &` (gerçek worker.js'i bellek içi R2 ile çalıştırır) + `python3 tests/test_kutuphane.py`.
 - Değişiklikten sonra kamera/mikrofon/özel konuşma bozulmadı mı kontrol et.
 
 ## Açık işler
